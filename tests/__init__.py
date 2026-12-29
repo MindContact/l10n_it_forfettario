@@ -13,3 +13,4 @@ from . import test_batch4
 from . import test_deadline_tools
 from . import test_extras
 from . import test_daily_tools
+from . import test_security

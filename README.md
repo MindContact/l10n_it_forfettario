@@ -217,7 +217,7 @@ Gli altri moduli OCA non sono stati provati.
 odoo-bin -d <database> -i l10n_it_forfettario --test-enable --test-tags /l10n_it_forfettario --stop-after-init
 ```
 
-207 test sul modulo base e 9 sul companion, con parametri fiscali scelti perché ogni conto sia verificabile a mente. Coprono la formula fiscale, il principio di cassa dalle riconciliazioni, le righe automatiche in fattura, il reverse charge, lo scadenziario e i suoi promemoria, la dashboard e i report. Dettaglio in [documentazione tecnica §12](doc/documentazione_tecnica.md).
+218 test sul modulo base e 10 sul companion, con parametri fiscali scelti perché ogni conto sia verificabile a mente. Coprono la formula fiscale, il principio di cassa dalle riconciliazioni, le righe automatiche in fattura, il reverse charge, lo scadenziario e i suoi promemoria, la dashboard e i report. Dettaglio in [documentazione tecnica §12](doc/documentazione_tecnica.md).
 
 ---
 

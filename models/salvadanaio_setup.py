@@ -39,6 +39,12 @@ class SalvadanaioSetup(models.TransientModel):
         if not self.env.user.has_group('account.group_account_manager'):
             raise AccessError(_(
                 "Il conto salvadanaio lo sceglie chi amministra la contabilità."))
+        # The company and the journals come from the client: the write below runs
+        # with elevated rights, so they are checked here and not only in the view.
+        if self.company_id not in self.env.companies:
+            raise AccessError(_("Non puoi impostare il conto salvadanaio di un'altra azienda."))
+        if (self.journal_id | self.source_journal_id).company_id != self.company_id:
+            raise UserError(_("Il registro scelto appartiene a un'altra azienda."))
         if self.journal_id.type != 'bank':
             raise UserError(_("Il conto salvadanaio deve essere un registro di tipo Banca."))
         if self.opening_amount < 0:

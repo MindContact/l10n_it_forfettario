@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20260926\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:20+0000\n"
-"PO-Revision-Date: 2026-12-29 10:20+0000\n"
+"POT-Creation-Date: 2026-12-29 11:43+0000\n"
+"PO-Revision-Date: 2026-12-29 11:43+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -144,6 +144,11 @@ msgid ""
 "<em>Criterio di Cassa</em> su incasso effettivo, <em>Deduzione Contributi</em> su maturato\n"
 "                                        e <em>Ripartizione Acconti d'Imposta</em> in due rate uguali vanno bene a quasi tutti:\n"
 "                                        cambiale solo se lo chiede il commercialista."
+msgstr ""
+
+#. module: l10n_it_forfettario
+#: model_terms:ir.ui.view,arch_db:l10n_it_forfettario.view_l10n_it_forfettario_about_form
+msgid "<i class=\"fa fa-github me-1\" title=\"GitHub\"/>Repository del modulo"
 msgstr ""
 
 #. module: l10n_it_forfettario
@@ -2652,6 +2657,18 @@ msgstr ""
 
 #. module: l10n_it_forfettario
 #. odoo-python
+#: code:addons/l10n_it_forfettario/models/statement_import.py:0
+msgid "Il file ha troppe righe: il limite è %s. Esporta un periodo più breve."
+msgstr ""
+
+#. module: l10n_it_forfettario
+#. odoo-python
+#: code:addons/l10n_it_forfettario/models/statement_import.py:0
+msgid "Il file è troppo grande: il limite è 5 MB."
+msgstr ""
+
+#. module: l10n_it_forfettario
+#. odoo-python
 #: code:addons/l10n_it_forfettario/models/expected_revenue.py:0
 msgid "Il lavoro «%s» è già collegato a una fattura."
 msgstr ""
@@ -2715,6 +2732,12 @@ msgstr ""
 msgid ""
 "Il registro del passo 2 puoi anche crearlo dalla stessa finestra: scrivi il nome\n"
 "                                            nel campo e scegli <em>Crea e modifica</em>."
+msgstr ""
+
+#. module: l10n_it_forfettario
+#. odoo-python
+#: code:addons/l10n_it_forfettario/models/salvadanaio_setup.py:0
+msgid "Il registro scelto appartiene a un'altra azienda."
 msgstr ""
 
 #. module: l10n_it_forfettario
@@ -3725,6 +3748,12 @@ msgstr ""
 msgid ""
 "Non hai ancora un conto salvadanaio: la copertura è misurata su tutta la\n"
 "                                liquidità, soldi per vivere compresi."
+msgstr ""
+
+#. module: l10n_it_forfettario
+#. odoo-python
+#: code:addons/l10n_it_forfettario/models/salvadanaio_setup.py:0
+msgid "Non puoi impostare il conto salvadanaio di un'altra azienda."
 msgstr ""
 
 #. module: l10n_it_forfettario
@@ -5038,6 +5067,11 @@ msgid "Segna come Pagata"
 msgstr ""
 
 #. module: l10n_it_forfettario
+#: model_terms:ir.ui.view,arch_db:l10n_it_forfettario.view_l10n_it_forfettario_about_form
+msgid "Segnala un problema"
+msgstr ""
+
+#. module: l10n_it_forfettario
 #: model:ir.model.fields,help:l10n_it_forfettario.field_res_company__l10n_it_forfettario_data_inizio_attivita
 #: model:ir.model.fields,help:l10n_it_forfettario.field_res_config_settings__l10n_it_forfettario_data_inizio_attivita
 msgid ""
@@ -5490,6 +5524,13 @@ msgstr ""
 #. module: l10n_it_forfettario
 #: model_terms:ir.ui.view,arch_db:l10n_it_forfettario.report_annual_document
 msgid "Totale versato — di cui contributi INPS"
+msgstr ""
+
+#. module: l10n_it_forfettario
+#. odoo-python
+#: code:addons/l10n_it_forfettario/models/bank_match.py:0
+msgid ""
+"Troppi addebiti in una volta: il limite è %s. Incolla solo quelli degli F24."
 msgstr ""
 
 #. module: l10n_it_forfettario

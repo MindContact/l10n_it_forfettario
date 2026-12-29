@@ -1,7 +1,7 @@
 # Documentazione Tecnica — Italia · Regime Forfettario
 
 Modulo: `l10n_it_forfettario`
-Versione: 18.0.1.0.0 · Odoo 18.0 · Licenza LGPL-3
+Versione: 18.0.1.0.1 · Odoo 18.0 · Licenza LGPL-3
 Destinatari: sviluppatori Odoo, manutentori, integratori.
 
 ---
@@ -615,7 +615,7 @@ Il form delle scadenze monta `<chatter/>` (sintassi Odoo 17.4+), la lista mostra
 
 ## 10. Sicurezza
 
-`security/security.xml` definisce le regole di record multi-azienda (`company_id in company_ids`) su `tax.deadline`, `expected.revenue`, `inps.year` e `cash.flow`. `tax.deadline` ha inoltre un `@api.ondelete` che vieta di eliminare scadenze pagate o con versamenti. `legal.interest` è in lettura per il gruppo Fatturazione e in scrittura per i responsabili; `statement.import` e `salvadanaio.setup` sono riservati ai responsabili.
+`security/security.xml` definisce le regole di record multi-azienda (`company_id in company_ids`) su `tax.deadline`, `expected.revenue`, `inps.year`, `cash.flow`, `f24`, `requirements` e `integration.doc`. I wizard che scrivono con `sudo()` (`salvadanaio.setup`, `deadline.payment`, `f24._claim_attachments`) verificano prima azienda, registro e proprietario del file; i CSV del pacchetto annuale neutralizzano le celle che un foglio di calcolo leggerebbe come formule; l'import dei movimenti rifiuta file oltre 5 MB o 20.000 righe. `tax.deadline` ha inoltre un `@api.ondelete` che vieta di eliminare scadenze pagate o con versamenti. `legal.interest` è in lettura per il gruppo Fatturazione e in scrittura per i responsabili; `statement.import` e `salvadanaio.setup` sono riservati ai responsabili.
 
 | Modello | `account.group_account_user` | `account.group_account_manager` | `account.group_account_invoice` |
 |---|---|---|---|
@@ -661,7 +661,7 @@ odoo-bin -d <database> -u l10n_it_forfettario --test-enable \
     --test-tags /l10n_it_forfettario:TestCashBasis --stop-after-init
 ```
 
-207 test nel modulo base, 9 nel modulo companion. Tutti `@tagged('post_install', '-at_install')`: girano a modulo installato, quando i dati XML esistono già.
+218 test nel modulo base, 10 nel modulo companion. Tutti `@tagged('post_install', '-at_install')`: girano a modulo installato, quando i dati XML esistono già.
 
 **Struttura.** `tests/common.py` definisce `ForfettarioCommon`, che estende `AccountTestInvoicingCommon` di `account` (piano dei conti, registri, partner e prodotti di prova già pronti) e configura una società forfettaria con **parametri deliberatamente rotondi**: coefficiente ATECO 100%, INPS 10%, imposta 15%. Così ogni assert è verificabile a mente — 10.000 € di incassi fanno 1.000 di INPS, 1.350 di imposta, 7.650 di netto — e un test che fallisce dice subito *quale* passaggio ha sbagliato.
 

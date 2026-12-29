@@ -6,6 +6,22 @@ Il formato segue [Keep a Changelog 1.1.0](https://keepachangelog.com/it/1.1.0/).
 
 ## [Unreleased]
 
+## [18.0.1.0.1] - 2026-12-29
+
+Correzioni emerse dalla revisione di sicurezza del codice. Chi usa il modulo con una sola azienda e un solo utente è toccato solo dalla prima.
+
+### Security
+
+- **File CSV del pacchetto per il commercialista**: un nome di fornitore o un numero di fattura che inizia con `=`, `+`, `-` o `@` non viene più eseguito come formula quando il file si apre in un foglio di calcolo.
+- **Più aziende nello stesso database**: la scheda *Requisiti Regime* e i *Documenti di Integrazione* sono ora visibili solo all'azienda a cui appartengono, come il resto dei dati fiscali.
+- **Imposta il Conto Salvadanaio**: non si può più impostare il conto di un'azienda su cui non si lavora, né scegliere un registro di un'altra azienda.
+- **F24 Versati**: l'archivio lega all'F24 solo i file caricati da chi lo sta compilando, non quelli in sospeso di altri utenti.
+- **Importa Movimenti Bancari** e **Abbina Versamenti alla Banca**: file oltre 5 MB o 20.000 righe, e incollati oltre 200 addebiti, vengono rifiutati invece di impegnare il server.
+
+### Changed
+
+- **Registra Versamento**: il *Conto Imposte e Contributi* scelto viene ricordato per l'azienda la prima volta; dopo lo cambia solo un responsabile della contabilità.
+
 ## [18.0.1.0.0] - 2026-12-29
 
 Prima versione pubblica. Le funzionalità del modulo:

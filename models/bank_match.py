@@ -14,6 +14,8 @@ from odoo.tools.misc import format_date, formatLang
 # combinazioni non è più istantanea e l'abbinamento diventa poco credibile
 MATCH_MAX_DEADLINES = 6
 MATCH_MAX_CANDIDATES = 18
+# Each line tries many combinations: a whole pasted statement would keep the server busy
+MATCH_MAX_LINES = 200
 # Un versamento può arrivare molto dopo la scadenza (ravvedimento) ma poco prima
 MATCH_DAYS_AFTER = 400
 MATCH_DAYS_BEFORE = 45
@@ -73,6 +75,10 @@ class BankMatch(models.TransientModel):
             if not when or not amount:
                 rejected.append(line)
                 continue
+            if len(movements) >= MATCH_MAX_LINES:
+                raise UserError(_(
+                    "Troppi addebiti in una volta: il limite è %s. Incolla solo quelli degli F24."
+                ) % MATCH_MAX_LINES)
             movements.append((when, round(amount, 2), ' '.join(parts[2:]).strip()))
         return sorted(movements), rejected
 
