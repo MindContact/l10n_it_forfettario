@@ -180,7 +180,7 @@ Serve Odoo 18.0 (Community o Enterprise) con i moduli `account`, `mail`, `l10n_i
 
 ```bash
 cd /percorso/dei/tuoi/addons
-git clone https://github.com/MindContact/l10n_it_forfettario.git
+git clone -b 18.0 https://github.com/MindContact/l10n_it_forfettario.git
 ```
 
 1. Controlla che la cartella che contiene `l10n_it_forfettario` sia in `addons_path`.
