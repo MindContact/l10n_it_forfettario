@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_l10n_it_forfettario_expected_revenue_list" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.expected.revenue.list</field>
+        <field name="model">l10n_it_forfettario.expected.revenue</field>
+        <field name="arch" type="xml">
+            <list string="Lavori da Fatturare" decoration-muted="state == 'cancelled'" decoration-success="state == 'invoiced'" sample="1">
+                <field name="date_expected_invoice"/>
+                <field name="date_expected_payment"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="amount" sum="Totale Previsto"/>
+                <field name="probability" optional="show"/>
+                <field name="amount_weighted" sum="Totale Ponderato"/>
+                <field name="year" optional="hide"/>
+                <field name="invoice_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'invoiced'" decoration-warning="state == 'confirmed'"/>
+                <button name="action_create_invoice" type="object" string="Crea Fattura" icon="fa-file-text-o" invisible="state not in ('draft', 'confirmed')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_expected_revenue_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.expected.revenue.form</field>
+        <field name="model">l10n_it_forfettario.expected.revenue</field>
+        <field name="arch" type="xml">
+            <form string="Lavoro da Fatturare">
+                <header>
+                    <button name="action_confirm" type="object" string="Conferma" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_create_invoice" type="object" string="Crea Fattura" class="btn-primary" invisible="state not in ('draft', 'confirmed')"/>
+                    <button name="action_reset_draft" type="object" string="Riporta a Bozza" invisible="state in ('draft', 'invoiced')"/>
+                    <button name="action_cancel" type="object" string="Annulla" invisible="state in ('invoiced', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,invoiced"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_invoice" type="object" class="oe_stat_button" icon="fa-file-text-o" invisible="not invoice_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Fattura</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Es. Sviluppo modulo Odoo - fase 2"/></h1>
+                    </div>
+                    <group>
+                        <group string="Cliente e Importi">
+                            <field name="partner_id"/>
+                            <field name="amount" widget="monetary"/>
+                            <field name="probability"/>
+                            <field name="amount_weighted" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Tempistiche">
+                            <field name="date_expected_invoice"/>
+                            <field name="payment_term_days"/>
+                            <field name="date_expected_payment"/>
+                            <field name="year" readonly="1"/>
+                        </group>
+                        <group string="Fatturazione">
+                            <field name="invoice_id" readonly="1"/>
+                            <field name="invoice_payment_state" invisible="not invoice_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        Il Salvadanaio considera questo lavoro nell'anno d'imposta dell'<b>incasso previsto</b>,
+                        perché il regime forfettario tassa per cassa.
+                    </div>
+                    <notebook>
+                        <page string="Note" name="note">
+                            <field name="note" placeholder="Dettagli dell'accordo, milestone, condizioni..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_expected_revenue_search" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.expected.revenue.search</field>
+        <field name="model">l10n_it_forfettario.expected.revenue</field>
+        <field name="arch" type="xml">
+            <search string="Cerca Lavori Previsti">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="year"/>
+                <filter name="open" string="Da Fatturare" domain="[('state', 'in', ('draft', 'confirmed'))]"/>
+                <filter name="confirmed" string="Confermati" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="invoiced" string="Fatturati" domain="[('state', '=', 'invoiced')]"/>
+                <separator/>
+                <filter name="current_year" string="Incasso Anno Corrente" domain="[('year', '=', context_today().year)]"/>
+                <filter name="late" string="Fatturazione in Ritardo"
+                        domain="[('state', 'in', ('draft', 'confirmed')), ('date_expected_invoice', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <group expand="0" string="Raggruppa per">
+                    <filter name="group_by_partner" string="Cliente" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_by_state" string="Stato" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_payment" string="Mese di Incasso" context="{'group_by': 'date_expected_payment:month'}"/>
+                    <filter name="group_by_year" string="Anno di Incasso" context="{'group_by': 'year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_expected_revenue" model="ir.actions.act_window">
+        <field name="name">Lavori da Fatturare</field>
+        <field name="res_model">l10n_it_forfettario.expected.revenue</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registra i lavori non ancora fatturati</p>
+            <p>
+                Inserisci qui i lavori concordati ma non ancora fatturati: entreranno nelle
+                entrate previste dell'anno e nel calcolo delle tasse da accantonare.
+            </p>
+        </field>
+    </record>
+
+</odoo>

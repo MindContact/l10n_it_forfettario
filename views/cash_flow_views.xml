@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_cash_flow_graph" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.cash.flow.graph</field>
+        <field name="model">l10n_it_forfettario.cash.flow</field>
+        <field name="arch" type="xml">
+            <graph string="Andamento Entrate e Uscite" type="bar" stacked="1" sample="1">
+                <field name="date" interval="month" type="row"/>
+                <field name="flow_type" type="col"/>
+                <field name="amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_cash_flow_pivot" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.cash.flow.pivot</field>
+        <field name="model">l10n_it_forfettario.cash.flow</field>
+        <field name="arch" type="xml">
+            <pivot string="Andamento Entrate e Uscite" sample="1">
+                <field name="date" interval="month" type="row"/>
+                <field name="flow_type" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_cash_flow_graph_cumulative" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.cash.flow.graph.cumulative</field>
+        <field name="model">l10n_it_forfettario.cash.flow</field>
+        <field name="arch" type="xml">
+            <graph string="Cumulato verso gli 85.000 €" type="line" sample="1">
+                <field name="date" interval="month" type="row"/>
+                <field name="amount_cumulative" type="measure"/>
+                <field name="threshold_left" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_cash_flow_list" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.cash.flow.list</field>
+        <field name="model">l10n_it_forfettario.cash.flow</field>
+        <field name="arch" type="xml">
+            <list string="Movimenti Previsti" create="false" edit="false" delete="false" sample="1">
+                <field name="date"/>
+                <field name="flow_type"/>
+                <field name="name"/>
+                <field name="partner_id" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount" sum="Saldo"/>
+                <field name="amount_cumulative" optional="hide"/>
+                <field name="threshold_left" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_cash_flow_search" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.cash.flow.search</field>
+        <field name="model">l10n_it_forfettario.cash.flow</field>
+        <field name="arch" type="xml">
+            <search string="Cerca Movimenti">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="entrate" string="Solo Entrate" domain="[('amount', '>', 0)]"/>
+                <filter name="uscite" string="Solo Uscite" domain="[('amount', '&lt;', 0)]"/>
+                <separator/>
+                <filter name="solo_fatturato" string="Solo Fatturato Emesso"
+                        domain="[('flow_type', '=', 'invoice')]"
+                        help="Necessario per leggere il cumulato verso gli 85.000 €"/>
+                <separator/>
+                <filter name="current_year" string="Anno Corrente" domain="[('year', '=', context_today().year)]"/>
+                <group expand="0" string="Raggruppa per">
+                    <filter name="group_by_type" string="Tipo di Flusso" context="{'group_by': 'flow_type'}"/>
+                    <filter name="group_by_month" string="Mese" context="{'group_by': 'date:month'}"/>
+                    <filter name="group_by_year" string="Anno" context="{'group_by': 'year'}"/>
+                    <filter name="group_by_partner" string="Controparte" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_cash_flow" model="ir.actions.act_window">
+        <field name="name">Andamento Entrate e Uscite</field>
+        <field name="res_model">l10n_it_forfettario.cash.flow</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="context">{'search_default_current_year': 1, 'search_default_group_by_type': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nessun movimento da mostrare</p>
+            <p>
+                Qui confluiscono fatturato emesso, lavori da fatturare, scadenze fiscali
+                e fatture fornitore aperte: il quadro completo, mese per mese.
+            </p>
+        </field>
+    </record>
+</odoo>

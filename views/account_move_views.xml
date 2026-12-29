@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_forfettario" model="ir.ui.view">
+        <field name="name">account.move.form.forfettario</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="l10n_it_is_forfettario" invisible="1"/>
+                <field name="l10n_it_forfettario_threshold_state" invisible="1"/>
+            </xpath>
+
+            <xpath expr="//field[@name='partner_id']" position="before">
+                <field name="l10n_it_forfettario_withholding_warning" invisible="1"/>
+                <div colspan="2" class="alert alert-warning" role="alert"
+                     invisible="not l10n_it_forfettario_withholding_warning">
+                    Questa fattura espone una <strong>ritenuta d'acconto</strong>. In regime
+                    forfettario non sei sostituto d'imposta: non trattenere nulla, paga il
+                    totale del documento e chiedi al fornitore una fattura corretta.
+                </div>
+                <div colspan="2" invisible="l10n_it_forfettario_threshold_state == 'ok'">
+                    <field name="l10n_it_forfettario_threshold_alert" nolabel="1" readonly="1"/>
+                </div>
+            </xpath>
+
+            <xpath expr="//field[@name='invoice_line_ids']/list" position="inside">
+                <!-- Solo l'aliquota: è un Float e non ha bisogno di un campo valuta
+                     nella lista, a differenza dell'imposta calcolata. -->
+                <field name="l10n_it_forfettario_rc_vat_rate" optional="hide"
+                       column_invisible="parent.move_type not in ('in_invoice', 'in_refund')"/>
+            </xpath>
+
+            <xpath expr="//page[@name='other_info']//group" position="inside">
+                <group string="Regime Forfettario" invisible="not l10n_it_is_forfettario">
+                    <div class="text-muted" colspan="2">
+                        Le regole del regime forfettario (rivalsa INPS, marca da bollo automatica
+                        e diciture di legge) vengono applicate a questa fattura.
+                    </div>
+                    <field name="l10n_it_forfettario_taxable_revenue" widget="monetary"
+                           options="{'currency_field': 'company_currency_id'}"
+                           invisible="move_type not in ('out_invoice', 'out_refund')"/>
+                    <field name="l10n_it_forfettario_year_invoiced" widget="monetary"
+                           options="{'currency_field': 'company_currency_id'}"
+                           invisible="move_type not in ('out_invoice', 'out_refund')"/>
+                    <field name="l10n_it_forfettario_salvadanaio_set" invisible="1"/>
+                    <field name="l10n_it_forfettario_set_aside_suggested" widget="monetary"
+                           options="{'currency_field': 'company_currency_id'}"
+                           invisible="move_type != 'out_invoice'"/>
+                    <button name="action_l10n_it_forfettario_set_aside" type="object"
+                            string="Accantona sul Salvadanaio" class="btn-secondary" colspan="2"
+                            invisible="move_type != 'out_invoice' or state != 'posted' or not l10n_it_forfettario_salvadanaio_set"/>
+                    <div class="text-muted" colspan="2" invisible="move_type not in ('out_invoice', 'out_refund')">
+                        Il compenso forfettario è l'imponibile al netto della marca da bollo
+                        (la rivalsa INPS è inclusa): è la base usata dal Salvadanaio.
+                    </div>
+                </group>
+
+                <group string="IVA Acquisti Esteri (Reverse Charge)"
+                       invisible="not l10n_it_is_forfettario or move_type not in ('in_invoice', 'in_refund')">
+                    <field name="l10n_it_forfettario_rc_area" readonly="1"/>
+                    <field name="l10n_it_forfettario_rc_kind"
+                           invisible="l10n_it_forfettario_rc_area == 'domestic'"/>
+                    <field name="l10n_it_forfettario_reverse_charge"
+                           invisible="l10n_it_forfettario_rc_area == 'domestic'"/>
+                    <field name="l10n_it_forfettario_rc_vat_rate"
+                           invisible="not l10n_it_forfettario_reverse_charge"/>
+                    <field name="l10n_it_forfettario_rc_base" widget="monetary"
+                           options="{'currency_field': 'company_currency_id'}"
+                           invisible="not l10n_it_forfettario_reverse_charge"/>
+                    <field name="l10n_it_forfettario_rc_vat_amount" widget="monetary"
+                           options="{'currency_field': 'company_currency_id'}"
+                           invisible="not l10n_it_forfettario_reverse_charge"/>
+                    <field name="l10n_it_forfettario_rc_mixed_rates" invisible="1"/>
+                    <div class="text-muted" colspan="2" invisible="not l10n_it_forfettario_rc_mixed_rates">
+                        Il documento contiene righe ad aliquote diverse: l'imposta è la somma
+                        dei calcoli di riga. Trovi l'aliquota di ciascuna riga nella colonna
+                        <b>Aliquota IVA da Integrare</b> della scheda Righe fattura.
+                    </div>
+                    <field name="l10n_it_forfettario_rc_deadline_id"
+                           invisible="not l10n_it_forfettario_rc_deadline_id"/>
+                    <field name="l10n_it_forfettario_integration_doc_id"
+                           invisible="not l10n_it_forfettario_integration_doc_id"/>
+                    <button string="Documento di Integrazione" type="object"
+                            name="action_l10n_it_forfettario_create_integration_doc"
+                            class="btn-secondary" colspan="2"
+                            invisible="not l10n_it_forfettario_reverse_charge or state != 'posted'"/>
+                    <div class="text-muted" colspan="2"
+                         invisible="not l10n_it_forfettario_reverse_charge">
+                        L'IVA integrata va versata con F24 entro il 16 del mese successivo alla
+                        registrazione e non è detraibile in regime forfettario.
+                    </div>
+                    <div class="text-muted" colspan="2"
+                         invisible="l10n_it_forfettario_rc_kind != 'goods' or l10n_it_forfettario_rc_area != 'eu'">
+                        Acquisto intra-UE di beni: sotto i 10.000 € annui l'imposta resta al paese
+                        di origine. Superata la soglia (o in caso di opzione) attiva il reverse charge.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_forfettario_annual" model="ir.actions.report">
+        <field name="name">Quadro Fiscale Annuale</field>
+        <field name="model">l10n_it_forfettario.annual.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_it_forfettario.report_annual_document</field>
+        <field name="report_file">l10n_it_forfettario.report_annual_document</field>
+        <field name="print_report_name">'Quadro Fiscale %s' % object.year</field>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <template id="report_annual_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="data" t-value="doc._get_report_data()"/>
+                <t t-set="currency" t-value="doc.company_id.currency_id"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mb-0">Quadro Fiscale <span t-out="data['year']"/></h2>
+                        <p class="text-muted">
+                            <span t-out="data['company'].name"/> — Regime Forfettario
+                        </p>
+                        <div class="mt-2 p-2" style="border: 2px solid #b02a37; font-size: 12px;">
+                            <strong>Documento di lavoro, non è una dichiarazione.</strong>
+                            Gli importi sono stime calcolate dal gestionale e non sostituiscono il commercialista:
+                            per la dichiarazione dei redditi e per i versamenti
+                            <strong>valgono solo i dati del commercialista</strong>.
+                        </div>
+
+                        <h4 class="mt-4">Riepilogo dell'anno</h4>
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Fatturato considerato — <span t-out="data['cash_basis_label']"/></td>
+                                <td class="text-end">
+                                    <span t-out="data['taxes']['revenue']"
+                                          t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Imponibile fiscale (coefficiente ATECO
+                                    <span t-out="'{:g}'.format(float(data['company'].l10n_it_forfettario_ateco_coef))"/>%)</td>
+                                <td class="text-end">
+                                    <span t-out="data['taxes']['taxable']"
+                                          t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Contributi INPS stimati (maturati)</td>
+                                <td class="text-end">
+                                    <span t-out="data['taxes']['inps']"
+                                          t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Contributi dedotti — <span t-out="data['deduction_label']"/></td>
+                                <td class="text-end">
+                                    <span t-out="data['taxes']['inps_deductible']"
+                                          t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Imposta sostitutiva
+                                    (<span t-out="'{:g}'.format(float(data['company'].l10n_it_forfettario_imposta_rate))"/>%)</td>
+                                <td class="text-end">
+                                    <span t-out="data['taxes']['imposta']"
+                                          t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                </td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>Totale imposte e contributi</td>
+                                <td class="text-end">
+                                    <span t-out="data['taxes']['total_taxes']"
+                                          t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                </td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>Netto</td>
+                                <td class="text-end">
+                                    <span t-out="data['taxes']['net']"
+                                          t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <h4 class="mt-4">Fatture che hanno concorso al reddito
+                            (<span t-out="data['invoice_count']"/>)</h4>
+                        <table class="table table-sm" t-if="data['invoices']">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Numero</th>
+                                    <th>Cliente</th>
+                                    <th class="text-end">Compenso</th>
+                                    <th class="text-end">Incassato nell'anno</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="data['invoices']" t-as="row">
+                                    <td class="text-nowrap"><span t-out="row['move'].invoice_date" t-options='{"widget": "date"}'/></td>
+                                    <td t-out="row['move'].name"/>
+                                    <td t-out="row['move'].partner_id.name"/>
+                                    <td class="text-end">
+                                        <span t-out="row['move'].l10n_it_forfettario_taxable_revenue"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="row['cashed']"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-else="" class="text-muted">Nessuna fattura incassata nell'anno.</p>
+
+                        <h4 class="mt-4">Scadenze di competenza <span t-out="data['year']"/></h4>
+                        <table class="table table-sm" t-if="data['competence_deadlines']">
+                            <thead>
+                                <tr>
+                                    <th>Scadenza</th>
+                                    <th>Descrizione</th>
+                                    <th class="text-end">Dovuto</th>
+                                    <th class="text-end">Versato</th>
+                                    <th class="text-end">Residuo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="data['competence_deadlines']" t-as="deadline">
+                                    <td class="text-nowrap"><span t-out="deadline.date_due" t-options='{"widget": "date"}'/></td>
+                                    <td t-out="deadline.name"/>
+                                    <td class="text-end">
+                                        <span t-out="deadline.amount"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="deadline.amount_paid"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="deadline.amount_residual"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td colspan="2">Totale</td>
+                                    <td class="text-end">
+                                        <span t-out="data['competence_total']"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="data['competence_paid']"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="data['competence_residual']"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-else="" class="text-muted">Nessuna scadenza registrata per l'anno.</p>
+
+                        <h4 class="mt-4">Versamenti effettuati nell'anno solare</h4>
+                        <table class="table table-sm" t-if="data['payments']">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Descrizione</th>
+                                    <th>Riferimento F24</th>
+                                    <th class="text-end">Importo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="data['payments']" t-as="payment">
+                                    <td class="text-nowrap"><span t-out="payment.payment_date" t-options='{"widget": "date"}'/></td>
+                                    <td t-out="payment.name"/>
+                                    <td><span t-out="payment.payment_ref or ''"/></td>
+                                    <td class="text-end">
+                                        <span t-out="payment.amount_paid"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td colspan="3">Totale versato — di cui contributi INPS
+                                        <span t-out="data['inps_paid']"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="data['payments_total']"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-else="" class="text-muted">Nessun versamento registrato nell'anno.</p>
+
+                        <t t-set="lm" t-value="data['declaration']"/>
+                        <h4 class="mt-4">Prospetto per la dichiarazione (quadro LM)</h4>
+                        <table class="table table-sm">
+                            <tr>
+                                <td>LM22 — Componenti positivi (compensi incassati)</td>
+                                <td class="text-end"><span t-out="lm['revenue']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr>
+                                <td>LM22 — Coefficiente di redditività</td>
+                                <td class="text-end"><span t-out="'{:g}'.format(float(lm['coefficient']))"/>%</td>
+                            </tr>
+                            <tr>
+                                <td>LM34 — Reddito lordo</td>
+                                <td class="text-end"><span t-out="lm['gross_income']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr>
+                                <td>LM35 — Contributi previdenziali versati nell'anno</td>
+                                <td class="text-end"><span t-out="lm['contributions']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr>
+                                <td>LM36 / LM38 — Reddito netto soggetto a imposta sostitutiva</td>
+                                <td class="text-end"><span t-out="lm['net_income']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>LM39 — Imposta sostitutiva</td>
+                                <td class="text-end"><span t-out="lm['imposta']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr>
+                                <td>LM45 — Acconti</td>
+                                <td class="text-end"><span t-out="lm['advances']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>LM46 — Imposta a debito</td>
+                                <td class="text-end"><span t-out="lm['debit']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr>
+                                <td>LM47 — Imposta a credito</td>
+                                <td class="text-end"><span t-out="lm['credit']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                        </table>
+                        <t t-if="lm['rr']">
+                            <t t-set="rr" t-value="lm['rr']"/>
+                            <h4 class="mt-4">Contributi INPS (quadro RR, sezione I)</h4>
+                            <table class="table table-sm">
+                            <tr>
+                                <td>Reddito d'impresa</td>
+                                <td class="text-end"><span t-out="rr['income']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr>
+                                <td>Reddito minimale</td>
+                                <td class="text-end"><span t-out="rr['minimale']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr>
+                                <td>Reddito eccedente il minimale</td>
+                                <td class="text-end"><span t-out="rr['excess']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr>
+                                <td>Contributi sul minimale (quota fissa)</td>
+                                <td class="text-end"><span t-out="rr['fixed']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr>
+                                <td>Contributi sull'eccedenza</td>
+                                <td class="text-end"><span t-out="rr['variable']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr>
+                                <td>Acconti sull'eccedenza</td>
+                                <td class="text-end"><span t-out="rr['advances']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            <tr class="fw-bold">
+                                <td>Saldo sull'eccedenza (negativo = credito)</td>
+                                <td class="text-end"><span t-out="rr['balance']" t-options='{"widget": "monetary", "display_currency": currency}'/></td>
+                            </tr>
+                            </table>
+                        </t>
+                        <p class="text-muted" style="font-size: 9px;">
+                            I righi seguono il modello Redditi Persone Fisiche e possono cambiare
+                            da un anno all'altro: il prospetto serve al confronto con la
+                            dichiarazione preparata dal commercialista, che deduce i contributi
+                            versati nell'anno.
+                        </p>
+
+                        <div t-if="data['rc_vat']" class="mt-4">
+                            <h4>IVA in reverse charge sugli acquisti esteri</h4>
+                            <p>
+                                Imposta integrata e dovuta nell'anno:
+                                <span t-out="data['rc_vat']"
+                                      t-options='{"widget": "monetary", "display_currency": currency}'/>,
+                                non detraibile in regime forfettario.
+                            </p>
+                        </div>
+
+                        <p class="text-muted mt-4" style="font-size: 9px;">
+                            Documento generato dal modulo Odoo <em>Italia - Regime Forfettario</em>.
+                            Tutti gli importi sono <strong>stime</strong> basate sui parametri
+                            configurati: non sostituiscono il commercialista né la dichiarazione dei redditi.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_legal_interest_list" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.legal.interest.list</field>
+        <field name="model">l10n_it_forfettario.legal.interest</field>
+        <field name="arch" type="xml">
+            <list string="Tassi di Interesse Legale" editable="top">
+                <field name="year" options="{'format': false}"/>
+                <field name="rate"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_legal_interest" model="ir.actions.act_window">
+        <field name="name">Tassi di Interesse Legale</field>
+        <field name="res_model">l10n_it_forfettario.legal.interest</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registra il tasso legale di un anno</p>
+            <p>
+                Il tasso di interesse legale è fissato ogni dicembre con decreto del
+                Ministero dell'Economia. Serve al calcolo del ravvedimento operoso:
+                un anno senza riga usa l'ultimo tasso noto.
+            </p>
+        </field>
+    </record>
+</odoo>

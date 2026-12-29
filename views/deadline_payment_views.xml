@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_deadline_payment_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.deadline.payment.form</field>
+        <field name="model">l10n_it_forfettario.deadline.payment</field>
+        <field name="arch" type="xml">
+            <form string="Registra Versamento">
+                <sheet>
+                    <field name="candidate_line_ids" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="move_line_id">
+                        Se l'uscita è già in contabilità (per esempio dall'estratto conto) sceglila
+                        in <em>Movimento Bancario</em>. Altrimenti indica da quale conto hai pagato:
+                        il versamento viene registrato e il saldo del conto si aggiorna.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="deadline_id" readonly="1"/>
+                            <field name="amount_residual" widget="monetary" readonly="1"/>
+                            <field name="move_line_id"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                        <group>
+                            <field name="amount" widget="monetary"/>
+                            <field name="payment_date"/>
+                            <field name="payment_ref"/>
+                        </group>
+                    </group>
+                    <group string="Uscita dal conto" invisible="move_line_id">
+                        <group>
+                            <field name="register_move"/>
+                            <field name="company_id" invisible="1"/>
+                        </group>
+                        <group invisible="not register_move">
+                            <field name="journal_id" required="register_move and not move_line_id"
+                                   options="{'no_create': True}"/>
+                            <field name="account_id" required="register_move and not move_line_id"
+                                   options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <div class="text-muted" invisible="amount >= amount_residual">
+                        Versamento parziale: la scadenza resta aperta per il residuo.
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Registra" type="object" name="action_apply" class="btn-primary"/>
+                    <button string="Annulla" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

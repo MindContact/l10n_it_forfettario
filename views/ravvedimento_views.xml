@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_ravvedimento_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.ravvedimento.form</field>
+        <field name="model">l10n_it_forfettario.ravvedimento</field>
+        <field name="arch" type="xml">
+            <form string="Ravvedimento Operoso">
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="not_applicable" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not not_applicable">
+                        Il ravvedimento operoso non vale per i contributi INPS: sanzioni e
+                        interessi li calcola l'istituto.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not_applicable">
+                        Sanzione ridotta e interessi legali per un versamento fatto dopo la
+                        scadenza. Gli importi sono modificabili: confrontali con il commercialista
+                        prima di compilare l'F24.
+                    </div>
+                    <group>
+                        <group string="Versamento">
+                            <field name="deadline_id" readonly="1"/>
+                            <field name="tax_amount" widget="monetary"/>
+                            <field name="date_due"/>
+                            <field name="payment_date"/>
+                            <field name="days_late"/>
+                        </group>
+                        <group string="Da Aggiungere all'Imposta">
+                            <field name="sanction_rate"/>
+                            <field name="sanction_amount" widget="monetary"/>
+                            <field name="interest_amount" widget="monetary"/>
+                            <field name="total_amount" widget="monetary" style="font-weight: bold;"/>
+                            <field name="f24_hint" invisible="not f24_hint"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Crea Scadenza" type="object" name="action_apply" class="btn-primary" invisible="not_applicable"/>
+                    <button string="Chiudi" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_instalment_plan_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.instalment.plan.form</field>
+        <field name="model">l10n_it_forfettario.instalment.plan</field>
+        <field name="arch" type="xml">
+            <form string="Rateizza">
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="alert alert-info" role="alert">
+                        Saldo e primo acconto si possono versare a rate mensili: la prima alla
+                        scadenza, le altre il 16 di ogni mese fino a dicembre, con interessi
+                        del 4% annuo.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="deadline_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="instalments"/>
+                            <field name="max_instalments"/>
+                        </group>
+                        <group>
+                            <field name="first_date"/>
+                            <field name="total_amount" widget="monetary"/>
+                            <field name="interest_total" widget="monetary"/>
+                        </group>
+                    </group>
+                    <field name="preview" readonly="1"/>
+                </sheet>
+                <footer>
+                    <button string="Crea le Rate" type="object" name="action_apply" class="btn-primary"/>
+                    <button string="Annulla" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_instalment_plan" model="ir.actions.act_window">
+        <field name="name">Rateizza</field>
+        <field name="res_model">l10n_it_forfettario.instalment.plan</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_l10n_it_forfettario_tax_deadline"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

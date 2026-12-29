@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_statement_import_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.statement.import.form</field>
+        <field name="model">l10n_it_forfettario.statement.import</field>
+        <field name="arch" type="xml">
+            <form string="Importa Movimenti Bancari">
+                <sheet>
+                    <field name="state" invisible="1"/>
+                    <field name="company_id" invisible="1"/>
+                    <div class="alert alert-info" role="alert" invisible="state != 'upload'">
+                        Scarica dalla tua banca l'elenco dei movimenti in Excel o CSV e caricalo qui:
+                        il saldo del conto in Odoo diventa quello vero. I movimenti già presenti
+                        vengono saltati, quindi puoi ricaricare lo stesso periodo senza doppioni.
+                    </div>
+                    <group invisible="state == 'done'">
+                        <field name="journal_id" options="{'no_create': True}" readonly="state != 'upload'"/>
+                        <field name="filename" invisible="1"/>
+                        <field name="data_file" filename="filename" readonly="state != 'upload'"/>
+                    </group>
+                    <div class="alert alert-success" role="alert" invisible="state != 'done'">
+                        <strong>Importazione completata.</strong> Ora puoi abbinare gli F24 alle
+                        scadenze con <em>Abbina Versamenti alla Banca</em>.
+                    </div>
+                    <field name="summary" nolabel="1" invisible="state == 'upload'"/>
+                    <div class="text-muted" invisible="state != 'preview'">
+                        Non è stato ancora scritto nulla. Controlla e premi <em>Importa</em>.
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Controlla" type="object" name="action_preview" class="btn-primary" invisible="state != 'upload'"/>
+                    <button string="Importa" type="object" name="action_import" class="btn-primary" invisible="state != 'preview'"/>
+                    <button string="Indietro" type="object" name="action_back" class="btn-secondary" invisible="state != 'preview'"/>
+                    <button string="Abbina Versamenti alla Banca" type="action" name="%(action_l10n_it_forfettario_bank_match)d" class="btn-primary" invisible="state != 'done'"/>
+                    <button string="Chiudi" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_statement_import" model="ir.actions.act_window">
+        <field name="name">Importa Movimenti Bancari</field>
+        <field name="res_model">l10n_it_forfettario.statement.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

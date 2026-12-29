@@ -1,0 +1,354 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_dashboard_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.dashboard.form</field>
+        <field name="model">l10n_it_forfettario.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Salvadanaio Forfettario">
+                <header>
+                    <button string="Ricalcola" type="object" name="action_refresh" class="btn-primary"/>
+                    <button string="Genera Scadenze Fiscali" type="object" name="action_generate_deadlines"
+                            confirm="Le scadenze generate automaticamente e non ancora pagate per questo anno verranno ricalcolate. Continuare?"/>
+                    <button string="Simulatore" type="object" name="action_open_simulator"/>
+                    <button string="Andamento" type="object" name="action_open_cash_flow"/>
+                    <button string="Quadro Annuale" type="object" name="action_open_annual_report"/>
+                    <button string="Scadenziario Tasse" type="object" name="action_open_deadlines"/>
+                    <button string="Lavori da Fatturare" type="object" name="action_open_expected_revenues"/>
+                    <button string="Guida" type="object" name="action_open_guide" icon="fa-question-circle"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Il Tuo Salvadanaio Fiscale (<field name="year"/>)</h1>
+                    </div>
+
+                    <div class="alert alert-warning" role="alert" invisible="not config_issues">
+                        <strong>Configurazione da completare.</strong> Finché non sistemi questi punti i numeri qui sotto possono essere sbagliati:
+                        <field name="config_issues" class="d-block mt-1"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not threshold_alert">
+                        <strong>Attenzione!</strong> Hai superato la soglia degli 85.000€ per il Regime Forfettario. Se superi i 100.000€ uscirai immediatamente dal regime.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not threshold_alert_forecast">
+                        <strong>Occhio alle previsioni.</strong> Considerando le fatture da incassare e i lavori da fatturare supererai gli 85.000€ entro fine anno.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="deadline_overdue &lt;= 0">
+                        <strong>Hai scadenze fiscali non pagate!</strong> Importo scaduto: <field name="deadline_overdue" widget="monetary" options="{'currency_field': 'currency_id'}" class="oe_inline"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not startup_is_last_year">
+                        <strong>Ultimo anno con l'aliquota al 5%.</strong> Dall'anno prossimo l'imposta sostitutiva sale al 15%: aggiorna le impostazioni a gennaio.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not startup_rate_expired">
+                        <strong>Aliquota agevolata scaduta.</strong> I primi 5 anni di attività sono terminati nel <field name="startup_last_year" class="oe_inline"/>, ma nelle impostazioni risulta ancora il 5%: le stime sono sottodimensionate.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not rc_goods_alert">
+                        <strong>Soglia acquisti intra-UE di beni superata.</strong> Oltre i 10.000 € annui gli acquisti di beni da fornitori UE vanno assoggettati a IVA in Italia: attiva il reverse charge sulle fatture interessate.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not requirement_employee_alert and not requirement_staff_alert">
+                        <strong>Requisiti del regime a rischio.</strong> Hai superato un limite diverso dagli 85.000 €: controlla la scheda requisiti dell'anno.
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="forecast_basis" widget="radio"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="acconto_method" widget="radio"/>
+                            <div class="text-muted" colspan="2" invisible="acconto_method != 'previsionale'">
+                                Gli acconti verranno calcolati sul fatturato previsto per l'anno
+                                successivo. Versare meno del dovuto espone a sanzioni: verifica
+                                la stima prima di pagare.
+                            </div>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Il Conto delle Tasse">
+                            <field name="salvadanaio_journal_set" invisible="1"/>
+                            <field name="salvadanaio_journal_id" invisible="not salvadanaio_journal_set"/>
+                            <field name="salvadanaio_balance" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not salvadanaio_journal_set" style="font-weight: bold; font-size: 1.2em;"/>
+                            <field name="deadline_open" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="salvadanaio_gap" widget="monetary" options="{'currency_field': 'currency_id'}" style="color: #d9534f; font-weight: bold;"/>
+                            <div class="text-muted" colspan="2" invisible="salvadanaio_journal_set">
+                                Non hai ancora un conto salvadanaio: la copertura è misurata su tutta la
+                                liquidità, soldi per vivere compresi.
+                            </div>
+                            <div colspan="2">
+                                <button string="Accantona sul Salvadanaio" type="object" name="action_set_aside" class="btn-primary me-2" invisible="not salvadanaio_journal_set"/>
+                                <button string="Imposta il Conto Salvadanaio" type="object" name="action_setup_salvadanaio" class="btn-primary" invisible="salvadanaio_journal_set" groups="account.group_account_manager"/>
+                                <button string="Cambia Conto" type="object" name="action_setup_salvadanaio" class="btn-link" invisible="not salvadanaio_journal_set" groups="account.group_account_manager"/>
+                            </div>
+                        </group>
+                        <group string="Prossimo Versamento">
+                            <field name="deadline_next_date"/>
+                            <field name="deadline_next_amount" widget="monetary" options="{'currency_field': 'currency_id'}" style="font-weight: bold; font-size: 1.2em;"/>
+                            <field name="deadline_overdue" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="deadline_overdue &lt;= 0" style="color: #d9534f; font-weight: bold;"/>
+                            <div colspan="2">
+                                <button string="Apri lo Scadenziario" type="object" name="action_open_deadlines" class="btn-secondary me-2"/>
+                                <button string="Abbina i Versamenti alla Banca" type="action" name="%(action_l10n_it_forfettario_bank_match)d" class="btn-link"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Situazione a Oggi (Incassato)">
+                            <field name="total_revenue" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="revenue_prior_years" widget="monetary" options="{'currency_field': 'currency_id'}" class="text-muted"/>
+                            <field name="taxable_base" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="estimated_inps" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="estimated_imposta" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="salvadanaio_amount" widget="monetary" options="{'currency_field': 'currency_id'}" style="color: #ff9800; font-weight: bold; font-size: 1.2em;"/>
+                            <field name="net_income" widget="monetary" options="{'currency_field': 'currency_id'}" style="color: green; font-weight: bold; font-size: 1.2em;"/>
+                        </group>
+                        <group string="Previsione Fine Anno">
+                            <field name="revenue_forecast_total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="taxable_base_forecast" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="estimated_inps_forecast" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="estimated_imposta_forecast" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="salvadanaio_forecast" widget="monetary" options="{'currency_field': 'currency_id'}" style="color: #ff9800; font-weight: bold; font-size: 1.2em;"/>
+                            <field name="net_income_forecast" widget="monetary" options="{'currency_field': 'currency_id'}" style="color: green; font-weight: bold; font-size: 1.2em;"/>
+                            <field name="taxes_paid_for_year" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="monthly_set_aside" widget="monetary" options="{'currency_field': 'currency_id'}" style="font-weight: bold;"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Entrate Previste" name="entrate">
+                            <group>
+                                <group string="Composizione Entrate Anno">
+                                    <field name="revenue_invoiced_open" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="revenue_unbilled" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="revenue_unbilled_weighted" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="revenue_unbilled_count"/>
+                                </group>
+                                <group string="Soglie Regime">
+                                    <field name="threshold_progress" widget="progressbar"/>
+                                    <field name="threshold_progress_forecast" widget="progressbar"/>
+                                    <button string="Cumulato verso gli 85.000 €" type="object"
+                                            name="action_open_threshold_chart"
+                                            class="btn-secondary" colspan="2"/>
+                                </group>
+                                <group string="Altri Requisiti di Permanenza">
+                                    <field name="requirement_employee_income" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="requirement_staff_costs" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="requirement_employee_alert"/>
+                                    <field name="requirement_staff_alert"/>
+                                    <field name="requirement_missing" invisible="1"/>
+                                    <field name="requirement_id" invisible="1"/>
+                                    <field name="startup_is_last_year" invisible="1"/>
+                                    <field name="startup_rate_expired" invisible="1"/>
+                                    <div class="text-muted" colspan="2" invisible="not requirement_missing">
+                                        Scheda requisiti non ancora compilata per questo anno.
+                                    </div>
+                                    <button string="Compila Requisiti Anno" type="object" name="action_open_requirements" class="btn-secondary" colspan="2"/>
+                                </group>
+                            </group>
+                            <div class="text-muted">
+                                I lavori non ancora fatturati vengono conteggiati nell'anno in cui prevedi di <b>incassarli</b>
+                                (principio di cassa). L'importo ponderato applica la probabilità indicata su ogni lavoro.
+                            </div>
+                            <button string="Gestisci Lavori da Fatturare" type="object" name="action_open_expected_revenues" class="btn-secondary mt-2"/>
+                        </page>
+
+                        <page string="Calendario Versamenti" name="calendario">
+                            <p class="text-muted">
+                                Cosa esce dal conto delle tasse mese per mese nell'anno solare, e quanto resta
+                                sul conto dopo ogni versamento se da oggi non accantoni più nulla.
+                                Un saldo in rosso è un versamento non coperto.
+                            </p>
+                            <field name="payment_calendar" nolabel="1" readonly="1"/>
+                            <group>
+                                <group>
+                                    <field name="calendar_monthly_need" widget="monetary" options="{'currency_field': 'currency_id'}" style="font-weight: bold;"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Uscite e Scadenze" name="uscite">
+                            <group>
+                                <group string="Scadenziario Fiscale Anno">
+                                    <field name="deadline_count"/>
+                                    <field name="deadline_total" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="deadline_paid" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="deadline_open" widget="monetary" options="{'currency_field': 'currency_id'}" style="color: #ff9800; font-weight: bold;"/>
+                                    <field name="deadline_overdue" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="deadline_next_date"/>
+                                    <field name="deadline_next_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                </group>
+                                <group string="Altre Uscite e Liquidità">
+                                    <field name="bills_open" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="outflow_forecast_total" widget="monetary" options="{'currency_field': 'currency_id'}" style="font-weight: bold; font-size: 1.1em;"/>
+                                    <field name="liquidity_available" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="cash_flow_forecast" widget="monetary" options="{'currency_field': 'currency_id'}" style="font-weight: bold;"/>
+                                </group>
+
+                                <group string="Deduzione Contributi">
+                                    <field name="deduction_basis" readonly="1"/>
+                                    <field name="inps_paid_year" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="imposta_versato" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="imposta_deduction_delta" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <div class="text-muted" colspan="2">
+                                        La norma deduce i contributi <b>versati</b> nell'anno; il criterio
+                                        per maturazione è più prudente nell'accantonamento ma sottostima
+                                        l'imposta. Qui vedi entrambi i risultati.
+                                    </div>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="IVA Acquisti Esteri (Reverse Charge)">
+                                    <field name="rc_enabled" invisible="1"/>
+                                    <field name="rc_goods_alert" invisible="1"/>
+                                    <div class="text-muted" colspan="2" invisible="rc_enabled">
+                                        Gestione del reverse charge non attiva: se acquisti servizi
+                                        da fornitori esteri, abilitala nelle impostazioni Forfettario.
+                                    </div>
+                                    <field name="rc_bill_count" invisible="not rc_enabled"/>
+                                    <field name="rc_vat_year" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not rc_enabled"/>
+                                    <field name="rc_deadline_open" widget="monetary" options="{'currency_field': 'currency_id'}" style="color: #ff9800; font-weight: bold;" invisible="not rc_enabled"/>
+                                    <field name="rc_goods_intra_eu" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not rc_enabled"/>
+                                    <div class="text-muted" colspan="2" invisible="not rc_enabled">
+                                        L'IVA integrata si versa con F24 entro il <b>16 del mese successivo</b>
+                                        alla registrazione e non è detraibile: è un costo pieno.
+                                    </div>
+                                    <button string="Fatture Estere Integrate" type="object" name="action_open_reverse_charge_bills" class="btn-secondary" colspan="2" invisible="not rc_enabled"/>
+                                </group>
+                            </group>
+                            <div class="text-muted">
+                                Le scadenze generate automaticamente sono <b>stime</b> basate sul fatturato considerato:
+                                verifica sempre importi e date con il tuo commercialista (proroghe, rateazioni, minimali).
+                            </div>
+                            <button string="Apri Scadenziario Tasse" type="object" name="action_open_deadlines" class="btn-secondary mt-2"/>
+                            <button string="Rigenera Scadenze Stimate" type="object" name="action_generate_deadlines" class="btn-secondary mt-2"
+                                    confirm="Le scadenze generate automaticamente e non ancora pagate per questo anno verranno ricalcolate. Continuare?"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_dashboard" model="ir.actions.act_window">
+        <field name="name">Salvadanaio Forfettario</field>
+        <field name="res_model">l10n_it_forfettario.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- Fatturazione -> Forfettario: fra Rendicontazione (20) e Configurazione (35) -->
+    <menuitem id="menu_l10n_it_forfettario_root"
+              name="Forfettario"
+              parent="account.menu_finance"
+              sequence="30"/>
+
+    <!-- Uso quotidiano -->
+    <menuitem id="menu_l10n_it_forfettario_dashboard"
+              name="Salvadanaio Forfettario"
+              parent="menu_l10n_it_forfettario_root"
+              action="action_l10n_it_forfettario_dashboard"
+              sequence="10"/>
+
+    <menuitem id="menu_l10n_it_forfettario_tax_deadline"
+              name="Scadenziario Tasse"
+              parent="menu_l10n_it_forfettario_root"
+              action="action_l10n_it_forfettario_tax_deadline"
+              sequence="20"/>
+
+    <menuitem id="menu_l10n_it_forfettario_f24"
+              name="F24 Versati"
+              parent="menu_l10n_it_forfettario_root"
+              action="action_l10n_it_forfettario_f24"
+              sequence="25"/>
+
+    <menuitem id="menu_l10n_it_forfettario_expected_revenue"
+              name="Lavori da Fatturare"
+              parent="menu_l10n_it_forfettario_root"
+              action="action_l10n_it_forfettario_expected_revenue"
+              sequence="30"/>
+
+    <!-- Strumenti -->
+    <menuitem id="menu_l10n_it_forfettario_tools"
+              name="Strumenti"
+              parent="menu_l10n_it_forfettario_root"
+              sequence="40"/>
+
+    <menuitem id="menu_l10n_it_forfettario_simulator"
+              name="Simulatore Fiscale"
+              parent="menu_l10n_it_forfettario_tools"
+              action="action_l10n_it_forfettario_simulator"
+              sequence="10"/>
+
+    <menuitem id="menu_l10n_it_forfettario_statement_import"
+              name="Importa Movimenti Bancari"
+              parent="menu_l10n_it_forfettario_tools"
+              action="action_l10n_it_forfettario_statement_import"
+              groups="account.group_account_manager"
+              sequence="15"/>
+
+    <menuitem id="menu_l10n_it_forfettario_bank_match"
+              name="Abbina Versamenti alla Banca"
+              parent="menu_l10n_it_forfettario_tools"
+              action="action_l10n_it_forfettario_bank_match"
+              sequence="20"/>
+
+    <menuitem id="menu_l10n_it_forfettario_integration_doc"
+              name="Documenti di Integrazione"
+              parent="menu_l10n_it_forfettario_tools"
+              action="action_l10n_it_forfettario_integration_doc"
+              sequence="30"/>
+
+    <!-- Analisi e fine anno -->
+    <menuitem id="menu_l10n_it_forfettario_year"
+              name="Analisi e Fine Anno"
+              parent="menu_l10n_it_forfettario_root"
+              sequence="50"/>
+
+    <menuitem id="menu_l10n_it_forfettario_cash_flow"
+              name="Andamento Entrate e Uscite"
+              parent="menu_l10n_it_forfettario_year"
+              action="action_l10n_it_forfettario_cash_flow"
+              sequence="10"/>
+
+    <menuitem id="menu_l10n_it_forfettario_annual_report"
+              name="Quadro Fiscale Annuale"
+              parent="menu_l10n_it_forfettario_year"
+              action="action_l10n_it_forfettario_annual_report"
+              sequence="20"/>
+
+    <menuitem id="menu_l10n_it_forfettario_requirements"
+              name="Requisiti Regime"
+              parent="menu_l10n_it_forfettario_year"
+              action="action_l10n_it_forfettario_requirements"
+              sequence="30"/>
+
+    <!-- Configurazione -->
+    <menuitem id="menu_l10n_it_forfettario_config"
+              name="Configurazione"
+              parent="menu_l10n_it_forfettario_root"
+              sequence="60"/>
+
+    <menuitem id="menu_l10n_it_forfettario_inps_year"
+              name="Parametri INPS per Anno"
+              parent="menu_l10n_it_forfettario_config"
+              action="action_l10n_it_forfettario_inps_year"
+              sequence="10"/>
+
+    <menuitem id="menu_l10n_it_forfettario_legal_interest"
+              name="Tassi di Interesse Legale"
+              parent="menu_l10n_it_forfettario_config"
+              action="action_l10n_it_forfettario_legal_interest"
+              sequence="15"/>
+
+    <menuitem id="menu_l10n_it_forfettario_settings"
+              name="Impostazioni"
+              parent="menu_l10n_it_forfettario_config"
+              action="account.action_account_config"
+              groups="base.group_system"
+              sequence="20"/>
+
+    <!-- Accesso rapido anche da Rendicontazione -->
+    <menuitem id="menu_l10n_it_forfettario_dashboard_reports"
+              name="Salvadanaio Forfettario"
+              parent="account.menu_finance_reports"
+              action="action_l10n_it_forfettario_dashboard"
+              sequence="10"/>
+</odoo>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_forfettario_integration" model="ir.actions.report">
+        <field name="name">Documento di Integrazione</field>
+        <field name="model">l10n_it_forfettario.integration.doc</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_it_forfettario.report_integration_document</field>
+        <field name="report_file">l10n_it_forfettario.report_integration_document</field>
+        <field name="print_report_name">object.name</field>
+        <field name="binding_model_id" ref="model_l10n_it_forfettario_integration_doc"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_integration_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="currency" t-value="doc.currency_id"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mb-0">Integrazione fattura estera</h2>
+                        <p class="text-muted">
+                            <span t-out="doc.name"/> del <span t-out="doc.date"/>
+                        </p>
+
+                        <table class="table table-sm mt-4">
+                            <tr>
+                                <td style="width: 40%;">Tipo documento</td>
+                                <td><strong t-out="doc.document_type"/></td>
+                            </tr>
+                            <tr>
+                                <td>Cessionario / committente</td>
+                                <td t-out="doc.company_id.name"/>
+                            </tr>
+                            <tr>
+                                <td>Cedente / prestatore estero</td>
+                                <td t-out="doc.partner_id.name"/>
+                            </tr>
+                            <tr>
+                                <td>Paese del fornitore</td>
+                                <td t-out="doc.partner_id.country_id.name"/>
+                            </tr>
+                            <tr>
+                                <td>Fattura di riferimento</td>
+                                <td>
+                                    <span t-out="doc.move_id.name"/>
+                                    <span t-if="doc.supplier_ref"> — rif. <span t-out="doc.supplier_ref"/></span>
+                                    <span t-if="doc.move_id.invoice_date"> del <span t-out="doc.move_id.invoice_date"/></span>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table class="table table-sm mt-4">
+                            <thead>
+                                <tr>
+                                    <th>Descrizione</th>
+                                    <th class="text-end">Imponibile</th>
+                                    <th class="text-end">Imposta</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Integrazione IVA su acquisto da soggetto non residente</td>
+                                    <td class="text-end">
+                                        <span t-out="doc.amount_base"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                    <td class="text-end">
+                                        <span t-out="doc.amount_vat"
+                                              t-options='{"widget": "monetary", "display_currency": currency}'/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-set="tu_iva" t-value="doc.date and doc.date.year &gt;= 2027"/>
+                        <p class="mt-4">
+                            Operazione soggetta a inversione contabile ai sensi
+                            <t t-if="tu_iva">dell'art. 64 del D.Lgs. 10/2026.</t>
+                            <t t-else="">dell'art. 17, comma 2, del D.P.R. 633/1972.</t>
+                            Imposta assolta dal committente in regime forfettario
+                            <t t-if="tu_iva">(D.Lgs. 117/2026, artt. 232-243)</t>
+                            <t t-else="">(L. 190/2014, art. 1 commi 54-89)</t> e
+                            <strong>non detraibile</strong>, da versare con modello F24 entro
+                            il 16 del mese successivo alla registrazione.
+                        </p>
+
+                        <p t-if="doc.note" t-out="doc.note"/>
+
+                        <p class="text-muted mt-4" style="font-size: 9px;">
+                            Documento prodotto dal modulo Odoo <em>Italia - Regime Forfettario</em>
+                            come promemoria dei dati da integrare. Non costituisce trasmissione
+                            allo SdI: l'invio telematico va effettuato con il proprio software
+                            di fatturazione elettronica.
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_guide_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.guide.form</field>
+        <field name="model">l10n_it_forfettario.guide</field>
+        <field name="arch" type="xml">
+            <form string="Guida al Regime Forfettario" create="0" delete="0">
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="is_forfettario" invisible="1"/>
+                    <field name="inps_type" invisible="1"/>
+                    <field name="rivalsa_inps" invisible="1"/>
+                    <field name="bollo_charge" invisible="1"/>
+                    <field name="reverse_charge" invisible="1"/>
+
+                    <div class="oe_title">
+                        <h1>Come si usa il Regime Forfettario</h1>
+                    </div>
+                    <p class="text-muted">
+                        Cinque domande, una risposta ciascuna: quanto ho incassato davvero, quanto devo
+                        mettere da parte, quando devo pagare, quanto entrerà ancora, se ho IVA da versare
+                        sugli acquisti esteri. I pulsanti di ogni scheda aprono la schermata di cui si parla.
+                    </p>
+
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Questo modulo non sostituisce il commercialista.</strong>
+                        Imposte, contributi, scadenze e prospetti sono stime per organizzarti e mettere da parte i soldi.
+                        Per la dichiarazione dei redditi e per i versamenti <strong>valgono solo i dati del commercialista</strong>:
+                        se un numero qui è diverso dal suo, ha ragione lui.
+                    </div>
+
+                    <div class="alert alert-warning" role="alert" invisible="is_forfettario">
+                        <strong>Il regime non è ancora attivo su questa azienda.</strong>
+                        Finché non lo attivi in Impostazioni, fatture e dashboard si comportano come in un Odoo normale.
+                    </div>
+
+                    <notebook>
+                        <page string="1. Configura" name="setup">
+                            <group>
+                                <div colspan="2">
+                                    <p>Si fa una volta, poi si ricontrolla ogni gennaio dopo la circolare INPS.</p>
+                                    <ol>
+                                        <li>Attiva <strong>Regime Forfettario</strong>.</li>
+                                        <li>Inserisci il <strong>Coefficiente ATECO</strong> della tua attività (67 sviluppo software, 78 servizi professionali, 40 commercio).</li>
+                                        <li>Scegli l'<strong>Imposta Sostitutiva</strong>: 5% nei primi cinque anni da start-up, altrimenti 15%.</li>
+                                        <li>Scegli la <strong>Cassa INPS</strong>: aliquota per la Gestione Separata; quota fissa, minimale e riduzione 35% per Artigiani e Commercianti.</li>
+                                        <li>Indica <strong>Diritto Camerale</strong> e <strong>Data Inizio Attività</strong>.</li>
+                                        <li>Decidi chi paga il bollo con <strong>Addebita il Bollo al Cliente</strong>.</li>
+                                        <li>Se hai un conto separato per le tasse, indicalo in <strong>Conto Salvadanaio Fiscale</strong>.</li>
+                                    </ol>
+                                    <p class="text-muted">
+                                        <em>Criterio di Cassa</em> su incasso effettivo, <em>Deduzione Contributi</em> su maturato
+                                        e <em>Ripartizione Acconti d'Imposta</em> in due rate uguali vanno bene a quasi tutti:
+                                        cambiale solo se lo chiede il commercialista.
+                                    </p>
+                                    <button string="Apri le Impostazioni" type="object" name="action_open_settings"
+                                            class="btn-primary" groups="base.group_system"/>
+                                    <p class="text-muted" groups="!base.group_system">
+                                        Le impostazioni le cambia un amministratore: <em>Fatturazione → Configurazione → Impostazioni → Regime Forfettario (Italia)</em>.
+                                    </p>
+                                </div>
+                            </group>
+                        </page>
+
+                        <page string="2. Fattura" name="invoice">
+                            <group>
+                                <div colspan="2">
+                                    <p>Emetti le fatture come sempre. Il modulo aggiunge da solo:</p>
+                                    <ul>
+                                        <li>la <strong>dicitura di legge</strong> nelle note, con i riferimenti giusti per la data del documento (L. 190/2014 fino al 31/12/2026, nuovi Testi Unici dal 2027);</li>
+                                        <li invisible="not bollo_charge">la <strong>marca da bollo</strong>: oltre 77,47 € compare la riga da 2 € a carico del cliente e il bollo viene dichiarato nella fattura elettronica;</li>
+                                        <li invisible="bollo_charge">la <strong>marca da bollo</strong>: oltre 77,47 € viene dichiarata nella fattura elettronica (Dati Bollo) e resta a carico tuo, senza righe in più e senza cambiare il totale;</li>
+                                        <li invisible="not rivalsa_inps or inps_type != 'gestione_separata'">la <strong>rivalsa INPS 4%</strong>, che fa reddito come il compenso.</li>
+                                    </ul>
+                                    <p>
+                                        Il campo <strong>Compenso Forfettario</strong> sulla fattura è la cifra che conta per le tue tasse:
+                                        l'imponibile senza il bollo.
+                                    </p>
+                                    <div class="alert alert-info" role="alert">
+                                        <strong>Soglia degli 85.000 €.</strong> Mentre compili, un banner giallo ti avvisa dal 90% della soglia
+                                        e uno rosso se con quella fattura la superi (oltre 100.000 € esci subito dal regime).
+                                        Non ti blocca mai: decidi tu se emetterla ora o a gennaio.
+                                    </div>
+                                    <button string="Nuova Fattura" type="object" name="action_new_invoice" class="btn-primary"/>
+                                </div>
+                            </group>
+                        </page>
+
+                        <page string="3. Lavori da Fatturare" name="expected">
+                            <group>
+                                <div colspan="2">
+                                    <p>
+                                        Registra qui i lavori acquisiti ma non ancora fatturati: la previsione dell'anno li conta,
+                                        pesati per la probabilità che indichi.
+                                    </p>
+                                    <ul>
+                                        <li><strong>Incasso previsto</strong> è la data che conta: paghi le tasse per cassa, quindi un lavoro incassato a gennaio va nell'anno dopo.</li>
+                                        <li>Quando è il momento, <strong>Crea Fattura</strong> genera la bozza e toglie il lavoro dalle previsioni: niente doppi conteggi.</li>
+                                        <li>Se il lavoro salta, <strong>Annulla</strong>: esce dalle previsioni ma resta nello storico.</li>
+                                    </ul>
+                                    <button string="Lavori da Fatturare" type="action"
+                                            name="%(action_l10n_it_forfettario_expected_revenue)d" class="btn-primary"/>
+                                </div>
+                            </group>
+                        </page>
+
+                        <page string="4. Salvadanaio" name="dashboard">
+                            <group>
+                                <div colspan="2">
+                                    <p>La dashboard da aprire una volta al mese. In alto scegli anno e base di calcolo (solo incassato, oppure incassato più previsioni).</p>
+                                    <ul>
+                                        <li><strong>Situazione a oggi</strong>: incassato, imponibile, INPS e imposta stimate, netto in tasca. L'incassato comprende le fatture di anni precedenti riscosse quest'anno, mostrate anche a parte.</li>
+                                        <li><strong>Da mettere nel Salvadanaio</strong>: INPS più imposta, la cifra che non è tua.</li>
+                                        <li><strong>Da Accantonare al Mese</strong>: le tasse previste, meno quanto hai già versato per l'anno, divise per i mesi che restano.</li>
+                                        <li><strong>Copertura Mancante</strong>: quanto ti manca oggi per pagare le tasse aperte. Zero vuol dire coperto.</li>
+                                    </ul>
+                                    <h4 class="mt-3">Il calendario dei versamenti</h4>
+                                    <p>
+                                        La scheda <strong>Calendario Versamenti</strong> dice cosa esce dal conto mese per mese
+                                        e quanto resta dopo ogni versamento. Un saldo in rosso è un versamento non coperto;
+                                        in fondo trovi quanto mettere via al mese per coprirli tutti.
+                                    </p>
+                                    <img src="/l10n_it_forfettario/static/description/guide/calendario.png" class="d-block img-fluid border rounded my-3" alt="Calendario dei versamenti con dati di esempio"/>
+                                    <p>
+                                        Se in cima compare <strong>Configurazione da completare</strong>, manca un dato che
+                                        falsa i conti: sistemalo prima di fidarti dei numeri.
+                                    </p>
+                                    <h4 class="mt-3">Il conto salvadanaio</h4>
+                                    <p>
+                                        È un conto bancario dove tieni solo i soldi delle tasse, separati da quelli per vivere.
+                                        Con il conto configurato la copertura si misura sul suo saldo e non su tutta la liquidità.
+                                    </p>
+                                    <p invisible="not salvadanaio_journal_id">
+                                        Il tuo conto salvadanaio è <strong><field name="salvadanaio_journal_id" readonly="1" nolabel="1" class="oe_inline"/></strong>.
+                                        Lo trovi in cima al Salvadanaio, nel riquadro <em>Il Conto delle Tasse</em>, con il suo saldo; da lì lo cambi con <em>Cambia Conto</em>.
+                                    </p>
+                                    <div invisible="salvadanaio_journal_id">
+                                        <p><strong>Come crearlo</strong> (una volta sola):</p>
+                                        <ol>
+                                            <li>In banca apri un conto o un conto deposito separato, anche un secondo conto della stessa banca.</li>
+                                            <li>In Odoo: <em>Fatturazione → Configurazione → Registri → Nuovo</em>. Nome a piacere (per esempio «Salvadanaio tasse»), tipo <strong>Banca</strong>, IBAN del conto. Salva.</li>
+                                            <li>Apri il Salvadanaio e premi <strong>Imposta il Conto Salvadanaio</strong>, nel riquadro <em>Il Conto delle Tasse</em>: scegli il registro e, se sul conto ci sono già dei soldi, scrivi quanti e da quale conto sono arrivati. Non serve essere amministratore di sistema.</li>
+                                            <li>Da quel momento il riquadro mostra il conto, il suo saldo e il pulsante <em>Accantona sul Salvadanaio</em>.</li>
+                                        </ol>
+                                        <p class="text-muted">
+                                            Il registro del passo 2 puoi anche crearlo dalla stessa finestra: scrivi il nome
+                                            nel campo e scegli <em>Crea e modifica</em>.
+                                        </p>
+                                    </div>
+                                    <p>
+                                        <strong>Accantona sul Salvadanaio</strong> prepara il giroconto della quota mensile, in bozza:
+                                        il bonifico lo fai tu in banca, poi confermi la registrazione.
+                                    </p>
+                                    <p>
+                                        Ogni fattura di vendita, nella scheda <em>Altre informazioni</em>, mostra
+                                        <strong>Da Accantonare per questa Fattura</strong>: la parte di quel compenso che non è tua.
+                                    </p>
+                                    <img src="/l10n_it_forfettario/static/description/guide/salvadanaio.png" class="d-block img-fluid border rounded my-3" alt="Il Salvadanaio con dati di esempio"/>
+                                    <button string="Apri il Salvadanaio" type="action"
+                                            name="%(action_l10n_it_forfettario_dashboard)d" class="btn-primary"/>
+                                    <button string="Simulatore Fiscale" type="action"
+                                            name="%(action_l10n_it_forfettario_simulator)d" class="btn-secondary ms-2"/>
+                                    <p class="text-muted mt-2">
+                                        Il simulatore risponde a «e se incasso di più entro dicembre?»: quanto ti resta in tasca
+                                        dell'incasso extra e se ti porta oltre le soglie. Al contrario, dal
+                                        <em>Netto Desiderato</em> ti dice quanto devi incassare. Non salva nulla.
+                                    </p>
+                                    <img src="/l10n_it_forfettario/static/description/guide/simulatore.png" class="d-block img-fluid border rounded my-3" alt="Il simulatore con dati di esempio"/>
+                                </div>
+                            </group>
+                        </page>
+
+                        <page string="5. Scadenze" name="deadlines">
+                            <group>
+                                <div colspan="2">
+                                    <ol>
+                                        <li>Dal Salvadanaio premi <strong>Genera Scadenze Fiscali</strong>: saldi e acconti di imposta sostitutiva e INPS, rate fisse di artigiani e commercianti, diritto camerale, bollo trimestrale sulle fatture elettroniche. Il saldo è già al netto degli acconti dell'anno presenti nello scadenziario.</li>
+                                        <li>Nello <strong>Scadenziario Tasse</strong> le scadute sono in rosso, le pagate in verde; c'è anche la vista calendario.</li>
+                                        <li>Pagato l'F24, premi <strong>Registra Versamento</strong>: indica da quale conto hai pagato e il modulo scrive l'uscita, così il saldo del conto delle tasse resta vero. Se l'uscita è già in contabilità, scegli il movimento. <strong>Segna come Pagata</strong> chiude la scadenza senza toccare i conti.</li>
+                                    </ol>
+                                    <img src="/l10n_it_forfettario/static/description/guide/scadenziario.png" class="d-block img-fluid border rounded my-3" alt="Lo scadenziario con dati di esempio"/>
+                                    <h4>I movimenti della banca</h4>
+                                    <p>
+                                        In <strong>Strumenti → Importa Movimenti Bancari</strong> carichi l'elenco dei movimenti
+                                        scaricato dalla banca (Excel o CSV). Prima vedi cosa verrà importato, poi confermi:
+                                        il saldo del conto in Odoo diventa quello vero. Ricaricare lo stesso periodo non crea doppioni.
+                                    </p>
+                                    <img src="/l10n_it_forfettario/static/description/guide/importa-movimenti.png" class="d-block img-fluid border rounded my-3" alt="Controllo dei movimenti bancari con dati di esempio"/>
+                                    <h4>Dove metto l'F24?</h4>
+                                    <p>
+                                        In <strong>F24 Versati</strong> archivi ogni F24 pagato: carichi delega e quietanza e
+                                        indichi le scadenze che copre. I file entrano da soli nel pacchetto per il commercialista.
+                                    </p>
+                                    <h4>Più scadenze in un colpo: l'estratto conto</h4>
+                                    <p>
+                                        Un F24 esce dal conto come un addebito solo. In <strong>Abbina Versamenti alla Banca</strong>
+                                        incolli gli addebiti (<code>data; importo; descrizione</code>): il modulo trova le scadenze
+                                        la cui somma coincide e, dopo l'anteprima, le chiude con la data vera.
+                                    </p>
+                                    <img src="/l10n_it_forfettario/static/description/guide/abbina-banca.png" class="d-block img-fluid border rounded my-3" alt="Abbinamento degli addebiti F24 con dati di esempio"/>
+                                    <h4>Pagare a rate</h4>
+                                    <p>
+                                        Su saldo e primo acconto il pulsante <strong>Rateizza</strong> divide il versamento di giugno
+                                        in rate mensili (il 16 di ogni mese, fino a dicembre) e aggiunge gli interessi del 4% annuo.
+                                    </p>
+                                    <img src="/l10n_it_forfettario/static/description/guide/rateizza.png" class="d-block img-fluid border rounded my-3" alt="Piano di rateazione con dati di esempio"/>
+                                    <h4>Pagare in ritardo</h4>
+                                    <p>
+                                        Su una scadenza d'imposta versata dopo il termine, <strong>Ravvedimento</strong> calcola la
+                                        sanzione ridotta e gli interessi legali e li aggiunge allo scadenziario, con i codici tributo
+                                        dell'F24. Non vale per i contributi INPS.
+                                    </p>
+                                    <img src="/l10n_it_forfettario/static/description/guide/ravvedimento.png" class="d-block img-fluid border rounded my-3" alt="Calcolo del ravvedimento con dati di esempio"/>
+                                    <p>
+                                        Le date sono già quelle vere: un termine che cade di sabato, domenica o in un festivo
+                                        nazionale è spostato al primo giorno lavorativo.
+                                        Puoi rigenerare quando vuoi: le scadenze già pagate e quelle inserite a mano non vengono toccate.
+                                        15 e 5 giorni prima di ogni scadenza ti arriva un'attività in Odoo.
+                                    </p>
+                                    <div class="alert alert-info" role="alert">
+                                        Gli importi sono stime prudenziali per non restare senza liquidità: il conteggio definitivo lo fa il commercialista.
+                                    </div>
+                                    <button string="Scadenziario Tasse" type="action"
+                                            name="%(action_l10n_it_forfettario_tax_deadline)d" class="btn-primary"/>
+                                </div>
+                            </group>
+                        </page>
+
+                        <page string="6. Acquisti Esteri" name="reverse_charge">
+                            <group>
+                                <div colspan="2">
+                                    <p>
+                                        Su un servizio comprato da un fornitore estero (cloud, SaaS, consulenze) l'IVA la devi tu:
+                                        integri la fattura, la versi con F24 entro il 16 del mese successivo e non la puoi detrarre.
+                                    </p>
+                                    <div class="alert alert-warning" role="alert" invisible="reverse_charge">
+                                        <strong>Funzione spenta.</strong> Si attiva in Impostazioni con <em>Reverse Charge Acquisti Esteri</em>.
+                                    </div>
+                                    <ul>
+                                        <li>Compila il <strong>paese</strong> sul contatto del fornitore: il modulo parte da lì.</li>
+                                        <li>Sulla fattura fornitore, scheda <em>Altre informazioni</em>, il riquadro <strong>IVA Acquisti Esteri</strong> mostra aliquota, imponibile e IVA da versare.</li>
+                                        <li>Sui servizi la spunta si accende da sola; sui beni la accendi tu (in UE solo oltre 10.000 € l'anno, extra-UE si paga in dogana).</li>
+                                        <li>Lo scadenziario crea una scadenza IVA al mese.</li>
+                                        <li><strong>Documento di Integrazione</strong> prepara TD17, TD18 o TD19 numerato e stampabile.</li>
+                                    </ul>
+                                    <div class="alert alert-danger" role="alert">
+                                        Il modulo non trasmette il documento allo SdI e non compila l'F24: l'invio resta a te o al commercialista.
+                                    </div>
+                                    <button string="Documenti di Integrazione" type="action"
+                                            name="%(action_l10n_it_forfettario_integration_doc)d" class="btn-primary"/>
+                                </div>
+                            </group>
+                        </page>
+
+                        <page string="7. Fine Anno" name="year_end">
+                            <group>
+                                <div colspan="2">
+                                    <ul>
+                                        <li><strong>Requisiti Regime</strong>: una scheda per anno con redditi da lavoro dipendente (limite 30.000 €) e spese per personale (limite 20.000 €). Odoo non li conosce, li scrivi tu.</li>
+                                        <li><strong>Andamento Entrate e Uscite</strong>: il grafico mese per mese, per vedere i mesi vuoti prima di viverli.</li>
+                                        <li><strong>Quadro Fiscale Annuale</strong>: il PDF per il commercialista con incassato, fatture, imposte stimate, versamenti e il prospetto per il quadro LM. <strong>Scarica Pacchetto (zip)</strong> aggiunge gli allegati delle fatture emesse e ricevute e gli elenchi in CSV.</li>
+                                    </ul>
+                                    <p><strong>A gennaio</strong>: aggiorna aliquote e minimali in Impostazioni e registra quelli dell'anno in <em>Parametri INPS per Anno</em>, rigenera le scadenze dell'anno chiuso, stampa il quadro annuale.</p>
+                                    <button string="Requisiti Regime" type="action"
+                                            name="%(action_l10n_it_forfettario_requirements)d" class="btn-primary"/>
+                                    <button string="Andamento" type="action"
+                                            name="%(action_l10n_it_forfettario_cash_flow)d" class="btn-secondary ms-2"/>
+                                    <button string="Quadro Fiscale Annuale" type="action"
+                                            name="%(action_l10n_it_forfettario_annual_report)d" class="btn-secondary ms-2"/>
+                                </div>
+                            </group>
+                        </page>
+
+                        <page string="Routine" name="routine">
+                            <group>
+                                <div colspan="2">
+                                    <ul>
+                                        <li><strong>Ogni settimana</strong>: registra i lavori acquisiti e fattura quelli conclusi.</li>
+                                        <li><strong>Ogni mese</strong>: apri il Salvadanaio, sposta la quota <em>Da Accantonare al Mese</em> sul conto dedicato, controlla che non ci siano scadenze in rosso. Con acquisti esteri, entro il 16 versa l'IVA del mese prima.</li>
+                                        <li><strong>A giugno e a novembre</strong>: verifica gli importi con il commercialista, paga, segna come pagate.</li>
+                                        <li><strong>A ogni incasso</strong>: l'attività «Accantona sul salvadanaio» ti ricorda la quota da spostare.</li>
+                                        <li><strong>A gennaio</strong>: nuovi parametri INPS e tasso di interesse legale, scadenze rigenerate, quadro annuale al commercialista.</li>
+                                    </ul>
+                                    <p class="text-muted">
+                                        Il fatturato della dashboard conta solo le fatture incassate e riconciliate con il movimento bancario,
+                                        ed esclude il bollo: per questo può differire dal totale che vedi in contabilità.
+                                    </p>
+                                </div>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_guide" model="ir.actions.act_window">
+        <field name="name">Guida</field>
+        <field name="res_model">l10n_it_forfettario.guide</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_about_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.about.form</field>
+        <field name="model">l10n_it_forfettario.guide</field>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <form string="Versione e Novità" create="0" delete="0">
+                <sheet>
+                    <!-- senza l'azienda nella vista il calcolo non parte sul record nuovo -->
+                    <field name="company_id" invisible="1"/>
+                    <div class="oe_title">
+                        <h1>Italia · Regime Forfettario</h1>
+                        <h3 class="text-muted">Versione <field name="module_version" class="oe_inline" readonly="1"/></h3>
+                    </div>
+                    <div class="alert alert-danger" role="alert">
+                        <strong>Questo modulo non sostituisce il commercialista.</strong>
+                        Per la dichiarazione dei redditi e per i versamenti valgono solo i suoi dati.
+                    </div>
+                    <p>
+                        <a href="https://github.com/MindContact/l10n_it_forfettario" target="_blank" rel="noopener noreferrer" class="btn btn-secondary me-2">
+                            <i class="fa fa-github me-1" title="GitHub"/>Repository del modulo
+                        </a>
+                        <a href="https://github.com/MindContact/l10n_it_forfettario/issues" target="_blank" rel="noopener noreferrer" class="btn btn-link">
+                            Segnala un problema
+                        </a>
+                    </p>
+                    <field name="changelog" nolabel="1" readonly="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_about" model="ir.actions.act_window">
+        <field name="name">Versione e Novità</field>
+        <field name="res_model">l10n_it_forfettario.guide</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_l10n_it_forfettario_about_form"/>
+        <field name="target">current</field>
+        <field name="context">{'forfettario_about': True}</field>
+    </record>
+
+    <menuitem id="menu_l10n_it_forfettario_guide"
+              name="Guida"
+              parent="menu_l10n_it_forfettario_root"
+              action="action_l10n_it_forfettario_guide"
+              sequence="99"/>
+
+    <menuitem id="menu_l10n_it_forfettario_about"
+              name="Versione e Novità"
+              parent="menu_l10n_it_forfettario_root"
+              action="action_l10n_it_forfettario_about"
+              sequence="100"/>
+</odoo>

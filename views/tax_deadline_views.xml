@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_l10n_it_forfettario_tax_deadline_list" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.tax.deadline.list</field>
+        <field name="model">l10n_it_forfettario.tax.deadline</field>
+        <field name="arch" type="xml">
+            <list string="Scadenziario Fiscale" decoration-danger="is_overdue" decoration-muted="state == 'cancelled'" decoration-success="state == 'paid'" sample="1">
+                <field name="date_due"/>
+                <field name="name"/>
+                <field name="tax_type"/>
+                <field name="year"/>
+                <field name="amount" sum="Totale Dovuto"/>
+                <field name="amount_paid" sum="Totale Versato" optional="show"/>
+                <field name="amount_residual" sum="Totale Residuo"/>
+                <field name="payment_date" optional="hide"/>
+                <field name="payment_ref" optional="hide"/>
+                <field name="f24_id" optional="hide"/>
+                <field name="user_id" optional="hide" widget="many2one_avatar_user"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="auto_generated" optional="hide"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'paid'" decoration-warning="state == 'confirmed'"/>
+                <button name="action_mark_paid" type="object" string="Segna come Pagata" icon="fa-check" invisible="state != 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_tax_deadline_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.tax.deadline.form</field>
+        <field name="model">l10n_it_forfettario.tax.deadline</field>
+        <field name="arch" type="xml">
+            <form string="Scadenza Fiscale">
+                <header>
+                    <button name="action_confirm" type="object" string="Conferma" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_mark_paid" type="object" string="Segna come Pagata" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_register_payment" type="object" string="Registra Versamento" invisible="state != 'confirmed'"/>
+                    <button name="action_instalment_plan" type="object" string="Rateizza" invisible="state != 'confirmed' or tax_type not in ('imposta_saldo', 'imposta_acconto_1', 'inps_saldo', 'inps_acconto_1')"/>
+                    <button name="action_ravvedimento" type="object" string="Ravvedimento" invisible="state not in ('confirmed', 'paid') or tax_type in ('ravvedimento', 'interessi', 'inps_saldo', 'inps_acconto_1', 'inps_acconto_2', 'inps_fisso')"/>
+                    <button name="action_reset_draft" type="object" string="Riporta a Bozza" invisible="state in ('draft', 'cancelled')"/>
+                    <button name="action_cancel" type="object" string="Annulla" invisible="state in ('paid', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,paid"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not is_overdue">
+                        <strong>Scadenza superata!</strong> Questa imposta risulta ancora da versare.
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Es. Saldo Imposta Sostitutiva 2026"/></h1>
+                    </div>
+                    <group>
+                        <group string="Dati Scadenza">
+                            <field name="tax_type"/>
+                            <field name="year"/>
+                            <field name="date_due"/>
+                            <field name="days_to_due" invisible="state == 'paid'"/>
+                            <field name="is_overdue" invisible="1"/>
+                        </group>
+                        <group string="Importi">
+                            <field name="amount" widget="monetary"/>
+                            <field name="amount_paid" widget="monetary"/>
+                            <field name="amount_residual" widget="monetary"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Versamento">
+                            <field name="payment_date"/>
+                            <field name="payment_ref"/>
+                            <field name="f24_id"/>
+                            <field name="move_id"/>
+                        </group>
+                        <group string="Altro">
+                            <field name="user_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="auto_generated" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Note" name="note">
+                            <field name="note" placeholder="Annotazioni sul calcolo o sul versamento..."/>
+                        </page>
+                        <page string="Fatture Integrate" name="rc_moves"
+                              invisible="tax_type != 'iva_reverse_charge'">
+                            <field name="rc_move_ids" readonly="1">
+                                <list>
+                                    <field name="invoice_date"/>
+                                    <field name="name"/>
+                                    <field name="partner_id"/>
+                                    <field name="l10n_it_forfettario_rc_area"/>
+                                    <field name="company_currency_id" column_invisible="1"/>
+                                    <field name="l10n_it_forfettario_rc_base"/>
+                                    <field name="l10n_it_forfettario_rc_vat_amount" sum="IVA da Versare"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_tax_deadline_calendar" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.tax.deadline.calendar</field>
+        <field name="model">l10n_it_forfettario.tax.deadline</field>
+        <field name="arch" type="xml">
+            <calendar string="Scadenze Fiscali" date_start="date_due" mode="month" quick_create="0">
+                <field name="name"/>
+                <field name="amount_residual"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_tax_deadline_search" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.tax.deadline.search</field>
+        <field name="model">l10n_it_forfettario.tax.deadline</field>
+        <field name="arch" type="xml">
+            <search string="Cerca Scadenze">
+                <field name="name"/>
+                <field name="tax_type"/>
+                <field name="year"/>
+                <filter name="to_pay" string="Da Pagare" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="overdue" string="Scadute" domain="[('is_overdue', '=', True)]"/>
+                <filter name="paid" string="Pagate" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                <filter name="my_deadlines" string="Di Cui Sono Responsabile" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="iva_reverse_charge" string="IVA Reverse Charge" domain="[('tax_type', '=', 'iva_reverse_charge')]"/>
+                <separator/>
+                <filter name="next_90" string="Prossimi 90 Giorni"
+                        domain="[('date_due', '&gt;=', context_today().strftime('%Y-%m-%d')), ('date_due', '&lt;=', (context_today() + relativedelta(days=90)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="current_year" string="Anno Corrente" domain="[('year', '=', context_today().year)]"/>
+                <group expand="0" string="Raggruppa per">
+                    <filter name="group_by_year" string="Anno di Competenza" context="{'group_by': 'year'}"/>
+                    <filter name="group_by_type" string="Tipo" context="{'group_by': 'tax_type'}"/>
+                    <filter name="group_by_state" string="Stato" context="{'group_by': 'state'}"/>
+                    <filter name="group_by_due" string="Scadenza" context="{'group_by': 'date_due:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_tax_deadline" model="ir.actions.act_window">
+        <field name="name">Scadenziario Tasse</field>
+        <field name="res_model">l10n_it_forfettario.tax.deadline</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="context">{'search_default_to_pay': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nessuna scadenza fiscale registrata</p>
+            <p>
+                Genera automaticamente le scadenze stimate dal Salvadanaio Forfettario,
+                oppure inseriscile a mano per sapere sempre quanto devi mettere da parte.
+            </p>
+        </field>
+    </record>
+
+</odoo>

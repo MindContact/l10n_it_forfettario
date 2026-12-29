@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_bank_match_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.bank.match.form</field>
+        <field name="model">l10n_it_forfettario.bank.match</field>
+        <field name="arch" type="xml">
+            <form string="Abbina Versamenti alla Banca">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        Incolla gli addebiti F24 dell'estratto conto, uno per riga:
+                        <code>data; importo; descrizione</code>. Un F24 somma più tributi: il modulo
+                        cerca fra le scadenze aperte il gruppo di pari importo e lo chiude con la
+                        data vera dell'addebito. Guarda l'anteprima prima di applicare.
+                    </div>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                    <field name="statement_text" placeholder="16/05/2027; 757,95; Delega F24&#10;30/06/2027; 2.108,96; Delega F24"/>
+                    <field name="result" invisible="not result"/>
+                </sheet>
+                <footer>
+                    <button string="Anteprima" type="object" name="action_preview" class="btn-primary"/>
+                    <button string="Applica" type="object" name="action_apply"
+                            confirm="Le scadenze abbinate verranno segnate come pagate. Procedere?"/>
+                    <button string="Chiudi" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_bank_match" model="ir.actions.act_window">
+        <field name="name">Abbina Versamenti alla Banca</field>
+        <field name="res_model">l10n_it_forfettario.bank.match</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

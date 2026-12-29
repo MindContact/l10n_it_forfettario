@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_annual_report_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.annual.report.form</field>
+        <field name="model">l10n_it_forfettario.annual.report</field>
+        <field name="arch" type="xml">
+            <form string="Quadro Fiscale Annuale">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        Un unico documento da consegnare al commercialista: incassato dell'anno,
+                        elenco delle fatture, imposte e contributi stimati, versamenti effettuati,
+                        prospetto per il quadro LM. Il pacchetto aggiunge allo stesso PDF gli
+                        allegati delle fatture emesse e ricevute e tre elenchi in CSV.
+                    </div>
+                    <group>
+                        <field name="year"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Stampa" type="object" name="action_print" class="btn-primary"/>
+                    <button string="Scarica Pacchetto (zip)" type="object" name="action_download_package"/>
+                    <button string="Annulla" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_annual_report" model="ir.actions.act_window">
+        <field name="name">Quadro Fiscale Annuale</field>
+        <field name="res_model">l10n_it_forfettario.annual.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

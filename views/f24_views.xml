@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_f24_list" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.f24.list</field>
+        <field name="model">l10n_it_forfettario.f24</field>
+        <field name="arch" type="xml">
+            <list string="F24 Versati">
+                <field name="payment_date"/>
+                <field name="name"/>
+                <field name="reference" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount" sum="Totale Versato"/>
+                <field name="amount_difference" optional="show" decoration-danger="amount_difference != 0"/>
+                <field name="attachment_count"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_f24_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.f24.form</field>
+        <field name="model">l10n_it_forfettario.f24</field>
+        <field name="arch" type="xml">
+            <form string="F24 Versato">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Es. F24 del 30/06/2027"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="payment_date"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount" widget="monetary"/>
+                            <field name="reference"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="amount_deadlines" widget="monetary"/>
+                            <field name="amount_difference" widget="monetary"
+                                   decoration-danger="amount_difference != 0"/>
+                        </group>
+                    </group>
+                    <group string="Delega e quietanza">
+                        <field name="attachment_ids" widget="many2many_binary" nolabel="1" colspan="2"/>
+                    </group>
+                    <group string="Scadenze coperte da questo F24">
+                        <field name="deadline_ids" widget="many2many" nolabel="1" colspan="2"
+                               domain="[('company_id', '=', company_id), ('f24_id', '=', False), ('state', '!=', 'cancelled')]">
+                            <list>
+                                <field name="date_due"/>
+                                <field name="name"/>
+                                <field name="year" options="{'format': false}"/>
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="amount" sum="Dovuto"/>
+                                <field name="amount_paid" sum="Versato"/>
+                                <field name="state" widget="badge"/>
+                            </list>
+                        </field>
+                    </group>
+                    <field name="note" placeholder="Annotazioni…"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_f24_search" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.f24.search</field>
+        <field name="model">l10n_it_forfettario.f24</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('reference', 'ilike', self)]"/>
+                <group expand="0" string="Raggruppa per">
+                    <filter name="group_year" string="Anno" context="{'group_by': 'payment_date:year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_f24" model="ir.actions.act_window">
+        <field name="name">F24 Versati</field>
+        <field name="res_model">l10n_it_forfettario.f24</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Archivia il tuo primo F24</p>
+            <p>
+                Carica delega e quietanza e collega le scadenze che quell'F24 ha pagato:
+                ritrovi tutto in un posto, e i file finiscono nel pacchetto per il commercialista.
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_forfettario" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.l10n_it_forfettario</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='default_taxes_setting_container']" position="after">
+                <block title="Regime Forfettario (Italia)" name="l10n_it_forfettario_setting_container">
+                    <setting string="Attiva Regime Forfettario" help="Abilita le regole specifiche, la marca da bollo automatica e le nature IVA per il forfettario.">
+                        <field name="l10n_it_is_forfettario"/>
+                    </setting>
+
+                    <setting string="Coefficiente ATECO (%)" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_ateco_coef"/>
+                        <div class="text-muted">Percentuale di redditività (es. 67.0)</div>
+                    </setting>
+
+                    <setting string="Imposta Sostitutiva" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_imposta_rate" widget="radio"/>
+                    </setting>
+
+                    <setting string="Cassa Previdenziale INPS" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_inps_type" widget="radio"/>
+                    </setting>
+
+                    <setting string="Aliquota INPS (%)" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_inps_rate"/>
+                    </setting>
+
+                    <setting string="Quota Fissa INPS (€)" invisible="not l10n_it_is_forfettario or l10n_it_forfettario_inps_type != 'commercianti'">
+                        <field name="l10n_it_forfettario_inps_fixed"/>
+                    </setting>
+
+                    <setting string="Riduzione INPS 35%" invisible="not l10n_it_is_forfettario or l10n_it_forfettario_inps_type != 'commercianti'">
+                        <field name="l10n_it_forfettario_inps_reduction"/>
+                        <div class="content-group" invisible="not l10n_it_forfettario_inps_reduction">
+                            <div class="row mt8">
+                                <label for="l10n_it_forfettario_inps_reduction_date" class="col-lg-6 o_light_label"/>
+                                <field name="l10n_it_forfettario_inps_reduction_date"/>
+                            </div>
+                            <div class="text-muted">
+                                La riduzione va chiesta all'INPS: non basta spuntarla qui. Senza
+                                domanda accolta i contributi sono dovuti per intero.
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting string="Rivalsa INPS 4%" invisible="not l10n_it_is_forfettario or l10n_it_forfettario_inps_type != 'gestione_separata'">
+                        <field name="l10n_it_forfettario_rivalsa_inps"/>
+                    </setting>
+
+                    <setting string="Addebita il Bollo al Cliente" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_bollo_charge"/>
+                        <div class="text-muted">Oltre 77,47 € aggiunge la riga da 2 € in fattura. Se spento il bollo viene solo dichiarato nella fattura elettronica e resta a carico tuo</div>
+                    </setting>
+
+                    <setting string="Minimale INPS (€)" invisible="not l10n_it_is_forfettario or l10n_it_forfettario_inps_type != 'commercianti'">
+                        <field name="l10n_it_forfettario_inps_minimale"/>
+                        <div class="text-muted">Reddito minimale oltre il quale si paga la quota eccedente</div>
+                    </setting>
+
+                    <setting string="Diritto Camerale Annuo (€)" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_diritto_camerale"/>
+                        <div class="text-muted">Se valorizzato viene aggiunto allo scadenziario fiscale</div>
+                    </setting>
+
+                    <setting string="Data Inizio Attività" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_data_inizio_attivita"/>
+                        <div class="text-muted">Serve a sapere quando scade l'aliquota agevolata al 5% (primi 5 anni)</div>
+                    </setting>
+
+                    <setting string="Promemoria Scadenze Fiscali" invisible="not l10n_it_is_forfettario">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="l10n_it_forfettario_reminder_days_first" string="Primo avviso (giorni prima)" class="col-lg-6 o_light_label"/>
+                                <field name="l10n_it_forfettario_reminder_days_first"/>
+                            </div>
+                            <div class="row">
+                                <label for="l10n_it_forfettario_reminder_days_second" string="Secondo avviso (giorni prima)" class="col-lg-6 o_light_label"/>
+                                <field name="l10n_it_forfettario_reminder_days_second"/>
+                            </div>
+                        </div>
+                        <div class="text-muted">Un'attività viene creata sulla scadenza a ciascun preavviso. 0 disattiva l'avviso.</div>
+                    </setting>
+
+                    <setting string="Reverse Charge Acquisti Esteri" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_reverse_charge"/>
+                        <div class="text-muted">
+                            Sui servizi acquistati da fornitori esteri (cloud, SaaS, consulenze) il
+                            forfettario integra la fattura e versa l'IVA con F24 entro il 16 del mese
+                            successivo, senza poterla detrarre.
+                        </div>
+                    </setting>
+
+                    <setting string="Aliquota IVA da Integrare (%)" invisible="not l10n_it_is_forfettario or not l10n_it_forfettario_reverse_charge">
+                        <field name="l10n_it_forfettario_rc_vat_rate"/>
+                        <div class="text-muted">Aliquota proposta sulle fatture estere, modificabile documento per documento</div>
+                    </setting>
+
+                    <setting string="Criterio di Cassa" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_cash_basis" widget="radio"/>
+                        <div class="text-muted">
+                            Con il criterio per incasso effettivo una fattura di dicembre riscossa
+                            a gennaio è reddito dell'anno successivo, come vuole il regime per cassa.
+                        </div>
+                    </setting>
+
+                    <setting string="Deduzione dei Contributi" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_deduction_basis" widget="radio"/>
+                        <div class="text-muted">
+                            La norma deduce i contributi versati nell'anno. Il criterio per
+                            maturazione sottostima l'imposta ed è prudenziale solo per l'accantonamento:
+                            la dashboard mostra comunque entrambi i valori.
+                        </div>
+                    </setting>
+
+                    <setting string="Ripartizione degli Acconti d'Imposta" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_acconto_split" widget="radio"/>
+                        <div class="text-muted">
+                            Come si divide l'acconto dell'imposta sostitutiva fra giugno e novembre.
+                            Il totale non cambia: scegli la ripartizione che usa il commercialista,
+                            poi rigenera le scadenze ancora aperte.
+                        </div>
+                    </setting>
+
+                    <setting string="Conto Salvadanaio Fiscale" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_salvadanaio_journal_id"/>
+                        <div class="text-muted">
+                            Registro dedicato all'accantonamento delle imposte. Se valorizzato, la
+                            copertura si misura su questo saldo e non su tutta la liquidità.
+                        </div>
+                    </setting>
+
+                    <setting string="Conto Imposte e Contributi" invisible="not l10n_it_is_forfettario">
+                        <field name="l10n_it_forfettario_tax_account_id"/>
+                        <div class="text-muted">
+                            Contropartita dei versamenti F24 registrati dallo scadenziario.
+                            Chiedi al commercialista quale conto usare.
+                        </div>
+                    </setting>
+
+                    <setting string="Promemoria di Accantonamento" invisible="not l10n_it_is_forfettario"
+                             help="All'incasso di una fattura, un'attività ricorda la quota da spostare sul salvadanaio.">
+                        <field name="l10n_it_forfettario_set_aside_reminder"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_integration_doc_list" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.integration.doc.list</field>
+        <field name="model">l10n_it_forfettario.integration.doc</field>
+        <field name="arch" type="xml">
+            <list string="Documenti di Integrazione" sample="1">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <field name="document_type"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount_base" sum="Totale Imponibile"/>
+                <field name="amount_vat" sum="Totale Imposta"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_integration_doc_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.integration.doc.form</field>
+        <field name="model">l10n_it_forfettario.integration.doc</field>
+        <field name="arch" type="xml">
+            <form string="Documento di Integrazione">
+                <header>
+                    <button name="action_confirm" type="object" string="Emetti"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_print" type="object" string="Stampa"/>
+                    <button name="action_reset_draft" type="object" string="Riporta a Bozza"
+                            invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="button_box" name="button_box">
+                        <button type="object" name="action_open_move"
+                                class="oe_stat_button" icon="fa-file-text-o">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Fattura</span>
+                                <span class="o_stat_text">Estera</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert">
+                        Questo documento riporta i dati dell'integrazione. Il modulo
+                        <strong>non genera il file XML né lo trasmette allo SdI</strong>:
+                        l'invio resta al software di fatturazione elettronica.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="move_id" options="{'no_create': True}"/>
+                            <field name="partner_id" readonly="1"/>
+                            <field name="supplier_ref"/>
+                            <field name="date"/>
+                        </group>
+                        <group>
+                            <field name="document_type"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="amount_base" widget="monetary"/>
+                            <field name="amount_vat" widget="monetary"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Note" name="note">
+                            <field name="note" placeholder="Annotazioni sull'integrazione..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_integration_doc_search" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.integration.doc.search</field>
+        <field name="model">l10n_it_forfettario.integration.doc</field>
+        <field name="arch" type="xml">
+            <search string="Cerca Documenti di Integrazione">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="move_id"/>
+                <filter name="draft" string="Da Emettere" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Emessi" domain="[('state', '=', 'done')]"/>
+                <group expand="0" string="Raggruppa per">
+                    <filter name="group_by_type" string="Tipo Documento" context="{'group_by': 'document_type'}"/>
+                    <filter name="group_by_partner" string="Fornitore" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_by_month" string="Mese" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_integration_doc" model="ir.actions.act_window">
+        <field name="name">Documenti di Integrazione</field>
+        <field name="res_model">l10n_it_forfettario.integration.doc</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nessun documento di integrazione</p>
+            <p>
+                Si creano dalla fattura del fornitore estero, con il pulsante
+                <b>Documento di Integrazione</b>.
+            </p>
+        </field>
+    </record>
+</odoo>

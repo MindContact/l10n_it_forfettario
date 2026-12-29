@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_salvadanaio_setup_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.salvadanaio.setup.form</field>
+        <field name="model">l10n_it_forfettario.salvadanaio.setup</field>
+        <field name="arch" type="xml">
+            <form string="Conto Salvadanaio">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        Il conto salvadanaio è il conto bancario dove tieni solo i soldi delle tasse.
+                        Scegli il suo registro: se non c'è ancora, scrivi un nome (per esempio
+                        «Salvadanaio tasse») e scegli <em>Crea e modifica</em>, tipo <strong>Banca</strong>.
+                    </div>
+                    <group>
+                        <group string="Il conto">
+                            <field name="journal_id" context="{'default_type': 'bank'}"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Ci sono già dei soldi?">
+                            <field name="opening_amount" widget="monetary"/>
+                            <field name="source_journal_id" invisible="not opening_amount" required="opening_amount"/>
+                            <field name="opening_date" invisible="not opening_amount"/>
+                            <div class="text-muted" colspan="2" invisible="not opening_amount">
+                                Viene preparato un giroconto <strong>in bozza</strong>: controlla la data e confermalo.
+                            </div>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button string="Salva" type="object" name="action_apply" class="btn-primary"/>
+                    <button string="Annulla" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_l10n_it_forfettario_requirements_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.requirements.form</field>
+        <field name="model">l10n_it_forfettario.requirements</field>
+        <field name="arch" type="xml">
+            <form string="Requisiti Regime Forfettario">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Requisiti di Permanenza <field name="year" class="oe_inline"/></h1>
+                    </div>
+
+                    <div class="alert alert-danger" role="alert" invisible="not employee_income_alert">
+                        <strong>Limite superato.</strong> Con redditi da lavoro dipendente o pensione oltre
+                        30.000 € si esce dal regime forfettario dall'anno successivo.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not staff_costs_alert">
+                        <strong>Limite superato.</strong> Con spese per personale e collaboratori oltre
+                        20.000 € lordi si esce dal regime forfettario dall'anno successivo.
+                    </div>
+
+                    <group>
+                        <group string="Redditi da Lavoro Dipendente">
+                            <field name="employee_income" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="employee_income_ceased"/>
+                            <field name="employee_income_alert" invisible="1"/>
+                            <div class="text-muted" colspan="2">
+                                Limite: 30.000 € annui. Non si applica se il rapporto di lavoro è cessato nell'anno.
+                            </div>
+                        </group>
+                        <group string="Spese per Personale">
+                            <field name="staff_costs" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="staff_costs_alert" invisible="1"/>
+                            <div class="text-muted" colspan="2">
+                                Limite: 20.000 € lordi annui per lavoro dipendente, collaboratori e compensi a soci.
+                            </div>
+                        </group>
+                        <group string="Altro">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="has_alert" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Note">
+                        <field name="note" nolabel="1" placeholder="Annotazioni sui requisiti dell'anno..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_l10n_it_forfettario_requirements_list" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.requirements.list</field>
+        <field name="model">l10n_it_forfettario.requirements</field>
+        <field name="arch" type="xml">
+            <list string="Requisiti Regime" decoration-danger="has_alert">
+                <field name="year"/>
+                <field name="employee_income"/>
+                <field name="employee_income_ceased" optional="show"/>
+                <field name="staff_costs"/>
+                <field name="has_alert" string="A Rischio"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_requirements" model="ir.actions.act_window">
+        <field name="name">Requisiti Regime</field>
+        <field name="res_model">l10n_it_forfettario.requirements</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registra i requisiti dell'anno</p>
+            <p>
+                Dagli 85.000 € di ricavi non dipende tutto: si esce dal regime anche superando
+                30.000 € di redditi da lavoro dipendente o 20.000 € di spese per personale.
+            </p>
+        </field>
+    </record>
+
+</odoo>

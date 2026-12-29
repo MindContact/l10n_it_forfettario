@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_l10n_it_forfettario_simulator_form" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.simulator.form</field>
+        <field name="model">l10n_it_forfettario.simulator</field>
+        <field name="arch" type="xml">
+            <form string="Simulatore Fiscale">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Cosa succede se incasso di più?</h1>
+                    </div>
+
+                    <group>
+                        <group string="Ipotesi">
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="year"/>
+                            <field name="base_type" widget="radio"/>
+                            <field name="extra_revenue" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Situazione di Partenza">
+                            <field name="base_revenue" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="base_taxes" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="base_net" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                    </group>
+
+                    <div class="alert alert-danger" role="alert" invisible="threshold_state != 'exit'">
+                        <strong>Uscita immediata dal regime.</strong> Con questo incasso supereresti i 100.000 €.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="threshold_state != 'over'">
+                        <strong>Soglia superata.</strong> Con questo incasso supereresti gli 85.000 €: dall'anno prossimo usciresti dal regime forfettario.
+                    </div>
+
+                    <group>
+                        <group string="Scenario Simulato">
+                            <field name="simulated_revenue" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="simulated_taxable" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="simulated_inps" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="simulated_imposta" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="simulated_taxes" widget="monetary" options="{'currency_field': 'currency_id'}" style="color: #ff9800; font-weight: bold;"/>
+                            <field name="simulated_net" widget="monetary" options="{'currency_field': 'currency_id'}" style="color: green; font-weight: bold;"/>
+                        </group>
+                        <group string="Differenza">
+                            <field name="delta_taxes" widget="monetary" options="{'currency_field': 'currency_id'}" style="font-weight: bold;"/>
+                            <field name="delta_net" widget="monetary" options="{'currency_field': 'currency_id'}" style="font-weight: bold;"/>
+                            <field name="effective_rate"/>
+                            <field name="threshold_left" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="threshold_state" invisible="1"/>
+                        </group>
+                    </group>
+
+                    <div class="text-muted">
+                        Il prelievo sull'incasso extra ti dice quanta parte di ogni euro aggiuntivo se ne va
+                        in imposta sostitutiva e contributi: utile per decidere se accettare un lavoro
+                        adesso o spostarne l'incasso all'anno prossimo.
+                    </div>
+                    <group string="Al Contrario: Quanto Devo Incassare?">
+                        <group>
+                            <field name="target_net" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                        </group>
+                        <group invisible="not target_net">
+                            <field name="required_revenue" widget="monetary" options="{'currency_field': 'currency_id'}" style="font-weight: bold;"/>
+                            <field name="required_extra" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                            <field name="required_over_threshold" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-warning" role="alert" invisible="not required_over_threshold">
+                        Per quel netto servono incassi oltre 85.000 €: l'anno dopo esci dal regime forfettario.
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Chiudi" class="btn-primary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_simulator" model="ir.actions.act_window">
+        <field name="name">Simulatore Fiscale</field>
+        <field name="res_model">l10n_it_forfettario.simulator</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

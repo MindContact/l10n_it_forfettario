@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Ogni azienda vede solo i propri dati fiscali -->
+    <record id="rule_l10n_it_forfettario_tax_deadline_company" model="ir.rule">
+        <field name="name">Forfettario: Scadenze fiscali dell'azienda</field>
+        <field name="model_id" ref="model_l10n_it_forfettario_tax_deadline"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_l10n_it_forfettario_expected_revenue_company" model="ir.rule">
+        <field name="name">Forfettario: Lavori previsti dell'azienda</field>
+        <field name="model_id" ref="model_l10n_it_forfettario_expected_revenue"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_l10n_it_forfettario_inps_year_company" model="ir.rule">
+        <field name="name">Forfettario: Parametri INPS dell'azienda</field>
+        <field name="model_id" ref="model_l10n_it_forfettario_inps_year"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_l10n_it_forfettario_cash_flow_company" model="ir.rule">
+        <field name="name">Forfettario: Andamento dell'azienda</field>
+        <field name="model_id" ref="model_l10n_it_forfettario_cash_flow"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_l10n_it_forfettario_f24_company" model="ir.rule">
+        <field name="name">Forfettario: F24 dell'azienda</field>
+        <field name="model_id" ref="model_l10n_it_forfettario_f24"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

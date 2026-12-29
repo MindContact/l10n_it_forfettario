@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_l10n_it_forfettario_inps_year_list" model="ir.ui.view">
+        <field name="name">l10n_it_forfettario.inps.year.list</field>
+        <field name="model">l10n_it_forfettario.inps.year</field>
+        <field name="arch" type="xml">
+            <list string="Parametri INPS per Anno" editable="bottom">
+                <field name="year" options="{'format': false}"/>
+                <field name="inps_rate"/>
+                <field name="inps_fixed"/>
+                <field name="inps_minimale"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_l10n_it_forfettario_inps_year" model="ir.actions.act_window">
+        <field name="name">Parametri INPS per Anno</field>
+        <field name="res_model">l10n_it_forfettario.inps.year</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Registra i parametri INPS di un anno</p>
+            <p>
+                Aliquota, quota fissa e minimale cambiano a ogni circolare INPS. Gli anni
+                senza una riga usano i valori delle Impostazioni.
+            </p>
+        </field>
+    </record>
+</odoo>

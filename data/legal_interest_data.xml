@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Tassi di interesse legale (art. 1284 c.c.): gli anni successivi si
+         aggiungono da Forfettario → Configurazione → Tassi di Interesse Legale -->
+    <record id="legal_interest_2019" model="l10n_it_forfettario.legal.interest">
+        <field name="year">2019</field>
+        <field name="rate">0.8</field>
+    </record>
+    <record id="legal_interest_2020" model="l10n_it_forfettario.legal.interest">
+        <field name="year">2020</field>
+        <field name="rate">0.05</field>
+    </record>
+    <record id="legal_interest_2021" model="l10n_it_forfettario.legal.interest">
+        <field name="year">2021</field>
+        <field name="rate">0.01</field>
+    </record>
+    <record id="legal_interest_2022" model="l10n_it_forfettario.legal.interest">
+        <field name="year">2022</field>
+        <field name="rate">1.25</field>
+    </record>
+    <record id="legal_interest_2023" model="l10n_it_forfettario.legal.interest">
+        <field name="year">2023</field>
+        <field name="rate">5.0</field>
+    </record>
+    <record id="legal_interest_2024" model="l10n_it_forfettario.legal.interest">
+        <field name="year">2024</field>
+        <field name="rate">2.5</field>
+    </record>
+    <record id="legal_interest_2025" model="l10n_it_forfettario.legal.interest">
+        <field name="year">2025</field>
+        <field name="rate">2.0</field>
+    </record>
+    <record id="legal_interest_2026" model="l10n_it_forfettario.legal.interest">
+        <field name="year">2026</field>
+        <field name="rate">1.6</field>
+    </record>
+</odoo>
