@@ -63,8 +63,12 @@ class F24(models.Model):
         """I file caricati dal form nascono senza record: vanno legati all'F24,
         altrimenti li vede solo chi li ha caricati."""
         for f24 in self:
-            f24.attachment_ids.filtered(lambda a: not a.res_id).sudo().write({
-                'res_model': self._name, 'res_id': f24.id})
+            # Only files uploaded by this user and not yet bound to a record: the
+            # write runs with elevated rights and must not hand over someone else's file
+            f24.attachment_ids.sudo().filtered(
+                lambda a: not a.res_id and a.create_uid == self.env.user
+                and a.res_model in (False, self._name)
+            ).write({'res_model': self._name, 'res_id': f24.id})
 
     @api.model_create_multi
     def create(self, vals_list):

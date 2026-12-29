@@ -122,6 +122,9 @@ class DeadlinePayment(models.TransientModel):
         })
         move.action_post()
         company = deadline.company_id
-        if company.l10n_it_forfettario_tax_account_id != self.account_id:
+        # Changing the company default is a configuration choice: only managers
+        if (company.l10n_it_forfettario_tax_account_id != self.account_id
+                and (not company.l10n_it_forfettario_tax_account_id
+                     or self.env.user.has_group('account.group_account_manager'))):
             company.sudo().l10n_it_forfettario_tax_account_id = self.account_id
         return move

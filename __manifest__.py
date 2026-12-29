@@ -46,7 +46,7 @@
     'maintainer': "MindContact",
     'website': "https://www.mindcontact.net",
     'category': 'Accounting/Localizations',
-    'version': '18.0.1.0.0',
+    'version': '18.0.1.0.1',
     'depends': ['account', 'mail', 'l10n_it', 'l10n_it_edi'],
     'data': [
         'security/security.xml',

@@ -5,7 +5,9 @@ import csv
 import io
 import re
 import unicodedata
+import zipfile
 from datetime import date, datetime, timedelta
+from itertools import islice
 
 from markupsafe import Markup
 
@@ -27,6 +29,11 @@ DATE_FORMATS = ('%d/%m/%Y', '%d.%m.%Y', '%d-%m-%Y', '%Y-%m-%d', '%d/%m/%y', '%d.
 # Un movimento scritto a mano (giroconto, F24) compare in banca entro pochi giorni
 MANUAL_MATCH_DAYS = 5
 HEADER_SCAN_ROWS = 60
+# A year of bank movements is a few hundred KB: beyond these sizes the file is
+# not a statement, and reading it would only exhaust the server memory
+MAX_FILE_BYTES = 5 * 1024 * 1024
+MAX_UNPACKED_BYTES = 50 * 1024 * 1024
+MAX_ROWS = 20000
 
 
 def _norm(value):
@@ -106,12 +113,31 @@ class StatementImport(models.TransientModel):
         """Righe grezze del file: liste di celle."""
         self.ensure_one()
         content = base64.b64decode(self.data_file or b'')
+        if len(content) > MAX_FILE_BYTES:
+            raise UserError(_("Il file è troppo grande: il limite è 5 MB."))
+        rows = self._read_rows_from(content)
+        if len(rows) > MAX_ROWS:
+            raise UserError(_(
+                "Il file ha troppe righe: il limite è %s. Esporta un periodo più breve."
+            ) % MAX_ROWS)
+        return rows
+
+    def _read_rows_from(self, content):
         name = (self.filename or '').lower()
         if name.endswith(('.xlsx', '.xlsm')) or content[:2] == b'PK':
             try:
+                # xlsx is a zip: a tiny file can unpack to gigabytes
+                with zipfile.ZipFile(io.BytesIO(content)) as archive:
+                    unpacked = sum(info.file_size for info in archive.infolist())
+            except zipfile.BadZipFile as error:
+                raise UserError(_("Il file Excel non si legge: %s") % error)
+            if unpacked > MAX_UNPACKED_BYTES:
+                raise UserError(_("Il file è troppo grande: il limite è 5 MB."))
+            try:
                 import openpyxl
                 book = openpyxl.load_workbook(io.BytesIO(content), read_only=True, data_only=True)
-                return [list(row) for row in book.worksheets[0].iter_rows(values_only=True)]
+                return [list(row) for row in islice(
+                    book.worksheets[0].iter_rows(values_only=True), MAX_ROWS + 1)]
             except Exception as error:
                 raise UserError(_("Il file Excel non si legge: %s") % error)
         if name.endswith('.xls'):

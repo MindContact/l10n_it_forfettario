@@ -156,7 +156,7 @@ class ResCompany(models.Model):
     )
 
     l10n_it_forfettario_salvadanaio_journal_id = fields.Many2one(
-        'account.journal', string='Registro Salvadanaio Fiscale',
+        'account.journal', string='Registro Salvadanaio Fiscale', check_company=True,
         domain="[('type', 'in', ('bank', 'cash'))]",
         help="Conto dedicato all'accantonamento delle imposte. Se valorizzato, la "
              "copertura delle tasse si misura su questo saldo e non sulla liquidità "

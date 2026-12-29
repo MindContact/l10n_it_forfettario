@@ -152,7 +152,12 @@ class AnnualReport(models.TransientModel):
         buffer = io.StringIO()
         writer = csv.writer(buffer, delimiter=';')
         writer.writerow(header)
-        writer.writerows(rows)
+        # A text cell starting with one of these is run as a formula by spreadsheets;
+        # supplier names and bill numbers come from documents written by others.
+        writer.writerows(
+            ["'" + cell if isinstance(cell, str) and cell[:1] in ('=', '+', '-', '@', '\t', '\r')
+             else cell for cell in row]
+            for row in rows)
         # BOM: senza, Excel legge gli accenti come simboli
         return buffer.getvalue().encode('utf-8-sig')
 

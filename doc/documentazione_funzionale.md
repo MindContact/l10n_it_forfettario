@@ -1,7 +1,7 @@
 # Documentazione Funzionale — Italia · Regime Forfettario
 
 Modulo: `l10n_it_forfettario`
-Versione: 18.0.1.0.0
+Versione: 18.0.1.0.1
 Destinatari: analisti funzionali, commercialisti, key user.
 
 ---
