@@ -35,7 +35,7 @@ Per stampare il Quadro Fiscale Annuale e il documento di integrazione serve `wkh
 
 ```bash
 cd /percorso/dei/tuoi/addons
-git clone https://github.com/MindContact/l10n_it_forfettario.git
+git clone -b 18.0 https://github.com/MindContact/l10n_it_forfettario.git
 ```
 
 La cartella che contiene `l10n_it_forfettario` deve comparire in `addons_path` nel file di configurazione di Odoo:
@@ -70,7 +70,7 @@ services:
 ```
 
 ```bash
-git clone https://github.com/MindContact/l10n_it_forfettario.git addons/l10n_it_forfettario
+git clone -b 18.0 https://github.com/MindContact/l10n_it_forfettario.git addons/l10n_it_forfettario
 docker compose restart odoo
 docker compose exec odoo odoo -c /etc/odoo/odoo.conf -d <database> -i l10n_it_forfettario --stop-after-init --no-http
 docker compose restart odoo

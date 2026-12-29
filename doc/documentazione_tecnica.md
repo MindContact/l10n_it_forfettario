@@ -12,6 +12,7 @@ Destinatari: sviluppatori Odoo, manutentori, integratori.
 l10n_it_forfettario/
 ├── __init__.py
 ├── __manifest__.py
+├── .github/                        # test automatici (workflow `tests`), modelli di issue e pull request
 ├── data/
 │   ├── product_data.xml            # prodotti "Marca da Bollo" e "Rivalsa INPS" (noupdate)
 │   ├── ir_cron_data.xml            # cron promemoria scadenze e scadenze IVA reverse charge
